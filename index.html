@@ -385,6 +385,7 @@
   var HOL = { year: new Date().getFullYear(), month: new Date().getMonth() + 1, days: [], leaves: [] };
   var LF_HIST = [];
 
+  var LIFF_ID_FALLBACK = '2011305852-zNkhYdl4';  // ← LIFF ID สำรอง (แอป HR) ใช้เมื่อค่าในหน้าตั้งค่าว่างหรือรูปแบบผิด
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbx8jFUDpyvrUMeA7TqLPMjziDUoiN3qAqxP-LJNdoyRbEHonk9RNRLbL9r-movi9Qpi7w/exec';  // ← URL ของ Web App (Deploy) — เปลี่ยนเมื่อ deploy ใหม่
 
   /* ── API: ทุกคำขอแนบ LINE ID token ให้เซิร์ฟเวอร์ยืนยันตัวตนเอง (ไม่ส่ง userId จากหน้าเว็บ) ── */
@@ -468,8 +469,12 @@
         $('#lfLogo').attr('src', c.logo_url).removeClass('hidden'); $('#lfLogoIcon').addClass('hidden');
         $('#splashLogo').attr('src', c.logo_url).removeClass('hidden'); $('#splashIcon').addClass('hidden');
       }
-      if(!c.liff_id){ splashHide(); $('#lfSub').text('ยังไม่ได้ตั้งค่า LIFF'); Swal.fire({ icon:'warning', title:'ยังไม่ได้ตั้งค่า LIFF ID', text:'กรุณาแจ้งผู้ดูแลระบบ' }); return; }
-      liff.init({ liffId: c.liff_id }).then(function(){
+      // ตัดอักขระที่มองไม่เห็น/ช่องว่างที่ติดมาตอนคัดลอก · ถ้ารูปแบบไม่ถูก ใช้ LIFF ID สำรองที่ฝังไว้ในหน้านี้
+      var rawId = String(c.liff_id || '');
+      var liffId = rawId.replace(/[^0-9A-Za-z_-]/g, '');
+      if(!/^\d+-[0-9A-Za-z_]+$/.test(liffId)) liffId = LIFF_ID_FALLBACK;
+      if(!liffId){ splashHide(); $('#lfSub').text('ยังไม่ได้ตั้งค่า LIFF'); Swal.fire({ icon:'warning', title:'ยังไม่ได้ตั้งค่า LIFF ID', text:'กรุณาแจ้งผู้ดูแลระบบ' }); return; }
+      liff.init({ liffId: liffId }).then(function(){
         if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
         if(!liff.getIDToken()){
           splashHide();
@@ -479,7 +484,8 @@
         return liff.getProfile().then(function(p){ $('#lfSub, #splashSub').text(p.displayName || ''); }).catch(function(){}).then(checkLink);
       }).catch(function(err){
         splashHide(); $('#lfSub').text('เปิดผ่าน LINE เท่านั้น');
-        Swal.fire({ icon:'error', title:'เริ่มต้น LIFF ไม่สำเร็จ', text:String(err) });
+        var diag = 'ใช้ LIFF ID: ' + liffId + (rawId !== liffId ? ' (ค่าในระบบ: "' + rawId + '" ยาว ' + rawId.length + ' ตัว)' : '') + ' · เปิดจาก: ' + location.host + location.pathname;
+        Swal.fire({ icon:'error', title:'เริ่มต้น LIFF ไม่สำเร็จ', html: esc(String(err)) + '<br><small style="color:#64748b">' + esc(diag) + '\x3c/small>' });
       });
     }).catch(function(err){
       splashHide(); $('#lfSub').text('โหลดการตั้งค่าไม่สำเร็จ');
