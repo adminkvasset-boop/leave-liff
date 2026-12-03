@@ -408,7 +408,9 @@
       el.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;max-height:46vh;overflow:auto;z-index:99999;background:rgba(15,23,42,.92);color:#e2e8f0;font:11px/1.45 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;white-space:pre';
       el.onclick = function(){ try { navigator.clipboard.writeText(el.textContent); el.style.outline = '2px solid #22c55e'; } catch(e){} };
       document.body.appendChild(el); }
-    el.textContent = '⏱ แตะเพื่อคัดลอก\n' + PERF.rows.map(function(r){
+    var head = PERF.pending > 0 ? '⏳ รอข้อมูลจากเซิร์ฟเวอร์… ยังไม่ต้องคัดลอก' : '✅ ครบแล้ว — แตะเพื่อคัดลอก';   // [PERF] บอกว่ารอบนี้คัดลอกได้หรือยัง
+    el.style.borderTop = PERF.pending > 0 ? '3px solid #f59e0b' : '3px solid #22c55e';
+    el.textContent = head + '\n' + PERF.rows.map(function(r){
       var s = ('     ' + r.at_ms).slice(-6) + 'ms  ' + r.step;
       if(r.took_ms !== undefined) s += '  [' + r.took_ms + 'ms';
       if(r.server_ms !== undefined) s += ' · server ' + r.server_ms + 'ms · อ่านชีต ' + r.reads + ' ครั้ง ' + r.read_ms + 'ms';
@@ -424,7 +426,7 @@
   /* ── API: ทุกคำขอแนบ LINE ID token ให้เซิร์ฟเวอร์ยืนยันตัวตนเอง (ไม่ส่ง userId จากหน้าเว็บ) ── */
   function api(fn){
     var args = Array.prototype.slice.call(arguments, 1);
-    var __s = pNow(); pMark('→ ' + fn + ' เริ่ม');                                   // [PERF]
+    var __s = pNow(); PERF.pending = (PERF.pending || 0) + 1; pMark('→ ' + fn + ' เริ่ม');   // [PERF]
     var idToken = null;
     try { idToken = (window.liff && liff.getIDToken) ? liff.getIDToken() : null; } catch(e){}
     return fetch(GAS_URL, {
@@ -436,6 +438,7 @@
         catch(e){ throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (HTTP ' + r.status + ')'); }
       });
     }).then(function(j){
+      PERF.pending--;                                                                          // [PERF]
       var sp = (j && j._perf) || null;                                                         // [PERF]
       pMark('← ' + fn + ' เสร็จ', { took_ms: pNow() - __s, server_ms: sp ? sp.total_ms : '?', reads: sp ? sp.read_count : '?', read_ms: sp ? sp.read_ms : '?',
         detail: sp ? sp.reads.map(function(r){ return r[0] + '(' + r[1] + ')' + r[3]; }).join(' ') + (sp.marks.length ? ' | ' + sp.marks.map(function(m){ return m[0] + '@' + m[1]; }).join(' ') : '') : '' });
@@ -446,7 +449,7 @@
         liff.login({ redirectUri: location.href });
       }
       throw new Error(j && j.error ? j.error : 'API error');
-    });
+    }, function(e){ PERF.pending--; pMark('✗ ' + fn + ' ล้มเหลว: ' + ((e && e.message) || e), { took_ms: pNow() - __s }); throw e; });   // [PERF] เน็ตหลุด / ตอบกลับผิดรูปแบบ
   }
 
   function splashHide(){ $('#lfLoading').addClass('fade-out'); setTimeout(function(){ $('#lfLoading').addClass('hidden'); }, 480); }
