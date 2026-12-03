@@ -385,23 +385,53 @@
   var HOL = { year: new Date().getFullYear(), month: new Date().getMonth() + 1, days: [], leaves: [] };
   var LF_HIST = [];
 
+
+  /* [PERF] วัดเวลาโหลดหน้าแรก — เปิดด้วย ?debug=1 จะมีแผงตัวเลขมุมล่าง (ใน LINE ไม่มี console ให้ดู) */
+  var PERF = { on: (function(){ try { return /debug=1/.test(decodeURIComponent(location.href)); } catch(e){ return /debug(%3D|=)1/i.test(location.href); } })(), t0: (performance.timing && performance.timing.navigationStart) || Date.now(), rows: [] };
+  function pNow(){ return Date.now() - PERF.t0; }
+  function pMark(name, extra){
+    var r = { step: name, at_ms: pNow() }; if(extra) for(var k in extra) r[k] = extra[k];
+    PERF.rows.push(r); try { console.log('[perf]', name, r.at_ms + 'ms', extra || ''); } catch(e){}
+    pRender();
+  }
+  function pRender(){
+    if(!PERF.on) return;
+    var el = document.getElementById('perfPanel');
+    if(!el){ el = document.createElement('div'); el.id = 'perfPanel';
+      el.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;max-height:46vh;overflow:auto;z-index:99999;background:rgba(15,23,42,.92);color:#e2e8f0;font:11px/1.45 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;white-space:pre';
+      el.onclick = function(){ try { navigator.clipboard.writeText(el.textContent); el.style.outline = '2px solid #22c55e'; } catch(e){} };
+      document.body.appendChild(el); }
+    el.textContent = '⏱ แตะเพื่อคัดลอก\n' + PERF.rows.map(function(r){
+      var s = ('     ' + r.at_ms).slice(-6) + 'ms  ' + r.step;
+      if(r.took_ms !== undefined) s += '  [' + r.took_ms + 'ms';
+      if(r.server_ms !== undefined) s += ' · server ' + r.server_ms + 'ms · อ่านชีต ' + r.reads + ' ครั้ง ' + r.read_ms + 'ms';
+      if(r.took_ms !== undefined) s += ']';
+      if(r.detail) s += '\n          ' + r.detail;
+      return s; }).join('\n');
+  }
+  window.addEventListener('DOMContentLoaded', function(){ pMark('DOMContentLoaded (โหลด CSS/JS จาก CDN เสร็จ)'); });
+  window.addEventListener('load', function(){ pMark('window.load (ฟอนต์/ไอคอนครบ)'); });
   var LIFF_ID_FALLBACK = '2011305852-zNkhYdl4';  // ← LIFF ID สำรอง (แอป HR) ใช้เมื่อค่าในหน้าตั้งค่าว่างหรือรูปแบบผิด
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxTEmdbgihU9giuh9wLxKvguj7RbrLgZMasuNj-seft781hq0DZlMY5jPJiExuawH6nrw/exec';  // ← URL ของ Web App (Deploy) — เปลี่ยนเมื่อ deploy ใหม่
 
   /* ── API: ทุกคำขอแนบ LINE ID token ให้เซิร์ฟเวอร์ยืนยันตัวตนเอง (ไม่ส่ง userId จากหน้าเว็บ) ── */
   function api(fn){
     var args = Array.prototype.slice.call(arguments, 1);
+    var __s = pNow(); pMark('→ ' + fn + ' เริ่ม');                                   // [PERF]
     var idToken = null;
     try { idToken = (window.liff && liff.getIDToken) ? liff.getIDToken() : null; } catch(e){}
     return fetch(GAS_URL, {
       method: 'POST',
-      body: JSON.stringify({ fn: fn, args: args, idToken: idToken })
+      body: JSON.stringify({ fn: fn, args: args, idToken: idToken, debug: PERF.on || undefined })  // [PERF] debug: ขอเวลาฝั่งเซิร์ฟเวอร์เฉพาะตอนเปิด ?debug=1
     }).then(function(r){
       return r.text().then(function(txt){
         try { return JSON.parse(txt); }
         catch(e){ throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (HTTP ' + r.status + ')'); }
       });
     }).then(function(j){
+      var sp = (j && j._perf) || null;                                                         // [PERF]
+      pMark('← ' + fn + ' เสร็จ', { took_ms: pNow() - __s, server_ms: sp ? sp.total_ms : '?', reads: sp ? sp.read_count : '?', read_ms: sp ? sp.read_ms : '?',
+        detail: sp ? sp.reads.map(function(r){ return r[0] + '(' + r[1] + ')' + r[3]; }).join(' ') + (sp.marks.length ? ' | ' + sp.marks.map(function(m){ return m[0] + '@' + m[1]; }).join(' ') : '') : '' });
       if(j && j.ok) return j.data;
       if(j && j.code === 'TOKEN_EXPIRED'){
         try { liff.logout(); } catch(e){}
@@ -474,14 +504,17 @@
       var liffId = rawId.replace(/[^0-9A-Za-z_-]/g, '');
       if(!/^\d+-[0-9A-Za-z_]+$/.test(liffId)) liffId = LIFF_ID_FALLBACK;
       if(!liffId){ splashHide(); $('#lfSub').text('ยังไม่ได้ตั้งค่า LIFF'); Swal.fire({ icon:'warning', title:'ยังไม่ได้ตั้งค่า LIFF ID', text:'กรุณาแจ้งผู้ดูแลระบบ' }); return; }
+      pMark('liff.init เริ่ม');                                                       // [PERF]
       liff.init({ liffId: liffId }).then(function(){
+        pMark('liff.init เสร็จ');                                                     // [PERF]
         if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
         if(!liff.getIDToken()){
           splashHide();
           Swal.fire({ icon:'error', title:'ยืนยันตัวตนไม่ได้', text:'LIFF ต้องเปิดสิทธิ์ (scope) "openid" — แจ้งผู้ดูแลระบบ' });
           return;
         }
-        return liff.getProfile().then(function(p){ $('#lfSub, #splashSub').text(p.displayName || ''); }).catch(function(){}).then(checkLink);
+        pMark('liff.getProfile เริ่ม');                                               // [PERF]
+        return liff.getProfile().then(function(p){ pMark('liff.getProfile เสร็จ'); $('#lfSub, #splashSub').text(p.displayName || ''); }).catch(function(){}).then(checkLink);
       }).catch(function(err){
         splashHide(); $('#lfSub').text('เปิดผ่าน LINE เท่านั้น');
         var diag = 'ใช้ LIFF ID: ' + liffId + (rawId !== liffId ? ' (ค่าในระบบ: "' + rawId + '" ยาว ' + rawId.length + ' ตัว)' : '') + ' · เปิดจาก: ' + location.host + location.pathname;
@@ -496,7 +529,7 @@
   function checkLink(){
     api('getEmployeeByLineId').then(function(r){
       splashHide();
-      if(r.status === 'success' && r.linked){ setMe(r.employee); showApp(); }
+      if(r.status === 'success' && r.linked){ setMe(r.employee); showApp(); pMark('แสดงหน้าแอป (ซ่อน splash)'); }
       else { $('#viewLink').removeClass('hidden'); }
     }).catch(function(err){ splashHide(); $('#viewLink').removeClass('hidden'); toast('error', String(err.message || err)); });
   }
@@ -528,7 +561,7 @@
       var o = '';
       LF.types.forEach(function(t){ o += '<option value="' + t.id + '">' + esc(t.name) + '\x3c/option>'; });
       $('#nlType').html(o);
-      loadBalanceMap(function(){ onTypeChange(); });
+      loadBalanceMap(function(){ onTypeChange(); pMark('ฟอร์มยื่นลาพร้อมใช้ (โหลดครบ)'); });
     });
     var tab = new URLSearchParams(location.search).get('tab');
     if(tab && $('#tab-' + tab).length) switchTab(tab);
