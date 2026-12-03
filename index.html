@@ -188,10 +188,17 @@
 
   <div class="lf-header">
     <div class="lf-logo"><img id="lfLogo" class="hidden"><i class="fi fi-rr-following" id="lfLogoIcon"></i></div>
-    <div style="flex:1"><h1 id="lfTitle">วันลา</h1><small id="lfSub">กำลังโหลด...</small></div>
+    <div style="flex:1"><h1 id="lfTitle">วันลา</h1><small id="lfSub">กำลังโหลด...</small> <small id="lfUpdating" class="hidden"></small></div>
     <button id="btnOpenProfile" class="hidden" style="background:rgba(255,255,255,.18);border:0;border-radius:10px;width:36px;height:36px;color:#fff;display:grid;place-items:center;flex-shrink:0">
       <i class="fi fi-rr-user-pen"></i>
     </button>
+  </div>
+
+  <!-- โครงหน้าระหว่างโหลดครั้งแรก (TASK_01 ขั้น 3 — แทน splash เต็มจอ) -->
+  <div class="lf-body hidden" id="bootSkel">
+    <div class="skel-card"><div class="skeleton skel-line" style="width:55%"></div><div class="skeleton skel-line" style="width:38%"></div><div class="skeleton skel-line" style="width:70%;margin-bottom:0"></div></div>
+    <div class="skel-card"><div class="skeleton skel-line" style="width:55%"></div><div class="skeleton skel-line" style="width:38%"></div><div class="skeleton skel-line" style="width:70%;margin-bottom:0"></div></div>
+    <div class="skel-card"><div class="skeleton skel-line" style="width:55%"></div><div class="skeleton skel-line" style="width:38%"></div><div class="skeleton skel-line" style="width:70%;margin-bottom:0"></div></div>
   </div>
 
   <!-- ผูกบัญชี -->
@@ -434,6 +441,7 @@
         detail: sp ? sp.reads.map(function(r){ return r[0] + '(' + r[1] + ')' + r[3]; }).join(' ') + (sp.marks.length ? ' | ' + sp.marks.map(function(m){ return m[0] + '@' + m[1]; }).join(' ') : '') : '' });
       if(j && j.ok) return j.data;
       if(j && j.code === 'TOKEN_EXPIRED'){
+        bootClear();
         try { liff.logout(); } catch(e){}
         liff.login({ redirectUri: location.href });
       }
@@ -488,51 +496,126 @@
     if(t === 'fuel') loadFuel();
   }
 
+  /* ---------- เปิดหน้า (TASK_01 ขั้น 1–3) ----------
+     ขั้น 1: เริ่ม liff.init ทันทีด้วย LIFF_ID_FALLBACK ไม่ต้องรอค่าตั้งค่า · getProfile ทำคู่ขนาน (ใช้แค่แสดงชื่อ)
+     ขั้น 2: ขอข้อมูลหน้าแรกทั้งหมดใน liffBootstrap คำขอเดียว (ถ้า Apps Script ยังไม่อัปเดต ใช้ 4 คำขอแบบเดิม)
+     ขั้น 3: ถ้ามีข้อมูลรอบก่อนของคน LINE เดียวกัน แสดงทันที แล้วแทนที่เมื่อข้อมูลสดมาถึง
+             ยื่นลาได้เมื่อได้ข้อมูลสดแล้วเท่านั้น และเซิร์ฟเวอร์ตรวจกฎซ้ำตอนยื่นเสมอ */
+  var BOOT_KEY = 'lf_boot_v1', BOOT_MAX_AGE = 7 * 86400000;
+  function bootRead(sub){
+    try {
+      var o = JSON.parse(localStorage.getItem(BOOT_KEY) || 'null');
+      if(!o) return null;
+      if(o.sub !== sub || !o.data || (Date.now() - (o.at || 0)) > BOOT_MAX_AGE){ localStorage.removeItem(BOOT_KEY); return null; }
+      return o.data;
+    } catch(e){ return null; }
+  }
+  function bootWrite(sub, data){ try { localStorage.setItem(BOOT_KEY, JSON.stringify({ sub: sub, at: Date.now(), data: data })); } catch(e){} }
+  function bootClear(){ try { localStorage.removeItem(BOOT_KEY); } catch(e){} }
+  function lineSub(){ try { var t = liff.getDecodedIDToken(); return (t && t.sub) || ''; } catch(e){ return ''; } }
+
   function initLiff(){
-    api('liffGetConfig').then(function(c){
-      LF.be = c.buddhist_era; LF.docDue = c.doc_due_days || 5;
-      $('#nlDocHint').text('ยังไม่มีเอกสาร? ยื่นขออนุมัติก่อนได้ แล้วส่งตามหลังภายใน ' + LF.docDue + ' วันในเมนู "ประวัติ"');
-      if(c.theme_brand){ document.documentElement.style.setProperty('--brand', c.theme_brand); }
-      if(c.theme_accent){ document.documentElement.style.setProperty('--accent', c.theme_accent); }
-      $('#lfTitle, #splashTitle').text(c.app_name);
-      if(c.logo_url){
-        $('#lfLogo').attr('src', c.logo_url).removeClass('hidden'); $('#lfLogoIcon').addClass('hidden');
-        $('#splashLogo').attr('src', c.logo_url).removeClass('hidden'); $('#splashIcon').addClass('hidden');
+    LF.fresh = false;
+    pMark('liff.init เริ่ม');                                                         // [PERF]
+    liff.init({ liffId: LIFF_ID_FALLBACK }).then(function(){
+      pMark('liff.init เสร็จ');                                                       // [PERF]
+      if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+      if(!liff.getIDToken()){
+        splashHide();
+        Swal.fire({ icon:'error', title:'ยืนยันตัวตนไม่ได้', text:'LIFF ต้องเปิดสิทธิ์ (scope) "openid" — แจ้งผู้ดูแลระบบ' });
+        return;
       }
-      // ตัดอักขระที่มองไม่เห็น/ช่องว่างที่ติดมาตอนคัดลอก · ถ้ารูปแบบไม่ถูก ใช้ LIFF ID สำรองที่ฝังไว้ในหน้านี้
-      var rawId = String(c.liff_id || '');
-      var liffId = rawId.replace(/[^0-9A-Za-z_-]/g, '');
-      if(!/^\d+-[0-9A-Za-z_]+$/.test(liffId)) liffId = LIFF_ID_FALLBACK;
-      if(!liffId){ splashHide(); $('#lfSub').text('ยังไม่ได้ตั้งค่า LIFF'); Swal.fire({ icon:'warning', title:'ยังไม่ได้ตั้งค่า LIFF ID', text:'กรุณาแจ้งผู้ดูแลระบบ' }); return; }
-      pMark('liff.init เริ่ม');                                                       // [PERF]
-      liff.init({ liffId: liffId }).then(function(){
-        pMark('liff.init เสร็จ');                                                     // [PERF]
-        if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
-        if(!liff.getIDToken()){
-          splashHide();
-          Swal.fire({ icon:'error', title:'ยืนยันตัวตนไม่ได้', text:'LIFF ต้องเปิดสิทธิ์ (scope) "openid" — แจ้งผู้ดูแลระบบ' });
-          return;
-        }
-        pMark('liff.getProfile เริ่ม');                                               // [PERF]
-        return liff.getProfile().then(function(p){ pMark('liff.getProfile เสร็จ'); $('#lfSub, #splashSub').text(p.displayName || ''); }).catch(function(){}).then(checkLink);
-      }).catch(function(err){
-        splashHide(); $('#lfSub').text('เปิดผ่าน LINE เท่านั้น');
-        var diag = 'ใช้ LIFF ID: ' + liffId + (rawId !== liffId ? ' (ค่าในระบบ: "' + rawId + '" ยาว ' + rawId.length + ' ตัว)' : '') + ' · เปิดจาก: ' + location.host + location.pathname;
-        Swal.fire({ icon:'error', title:'เริ่มต้น LIFF ไม่สำเร็จ', html: esc(String(err)) + '<br><small style="color:#64748b">' + esc(diag) + '\x3c/small>' });
-      });
+      LF.sub = lineSub();
+      liff.getProfile().then(function(p){ pMark('liff.getProfile เสร็จ'); if(!LF.me) $('#lfSub, #splashSub').text(p.displayName || ''); }).catch(function(){});
+      var cached = LF.sub ? bootRead(LF.sub) : null;
+      if(cached){ applyBoot(cached, true); pMark('แสดงหน้าจากข้อมูลรอบก่อน'); }
+      else { splashHide(); $('#bootSkel').removeClass('hidden'); }
+      loadBoot();
     }).catch(function(err){
-      splashHide(); $('#lfSub').text('โหลดการตั้งค่าไม่สำเร็จ');
-      Swal.fire({ icon:'error', title:'โหลดการตั้งค่าไม่สำเร็จ', text:String(err) });
+      splashHide(); $('#lfSub').text('เปิดผ่าน LINE เท่านั้น');
+      var show = function(cfgId){
+        var diag = 'ใช้ LIFF ID: ' + LIFF_ID_FALLBACK + (cfgId !== undefined ? ' · ค่าในระบบ: "' + cfgId + '" ยาว ' + cfgId.length + ' ตัว' : '') + ' · เปิดจาก: ' + location.host + location.pathname;
+        Swal.fire({ icon:'error', title:'เริ่มต้น LIFF ไม่สำเร็จ', html: esc(String(err)) + '<br><small style="color:#64748b">' + esc(diag) + '\x3c/small>' });
+      };
+      api('liffGetConfig').then(function(c){ show(String(c.liff_id || '')); }).catch(function(){ show(); });
     });
   }
 
-  function checkLink(){
-    api('getEmployeeByLineId').then(function(r){
-      splashHide();
-      if(r.status === 'success' && r.linked){ setMe(r.employee); showApp(); pMark('แสดงหน้าแอป (ซ่อน splash)'); }
-      else { $('#viewLink').removeClass('hidden'); }
-    }).catch(function(err){ splashHide(); $('#viewLink').removeClass('hidden'); toast('error', String(err.message || err)); });
+  function loadBoot(){
+    return api('liffBootstrap').catch(function(err){
+      // Apps Script ยังเป็นเวอร์ชันก่อนมี liffBootstrap → ใช้ 4 คำขอแบบเดิม
+      if(/ไม่ได้รับอนุญาต/.test(String((err && err.message) || err))) return legacyBoot();
+      throw err;
+    }).then(function(r){
+      if(!r || r.status !== 'success') throw new Error((r && r.message) || 'โหลดข้อมูลไม่สำเร็จ');
+      if(LF.sub && r.linked && !r.error) bootWrite(LF.sub, r); else bootClear();
+      applyBoot(r, false);
+    }).catch(function(err){
+      $('#bootSkel').addClass('hidden'); splashHide();
+      if(LF.appShown){ $('#lfUpdating').text('· อัปเดตไม่สำเร็จ').removeClass('hidden'); toast('error', String((err && err.message) || err)); return; }
+      $('#viewLink').removeClass('hidden'); toast('error', String((err && err.message) || err));
+    });
   }
+
+  function legacyBoot(){
+    return Promise.all([api('liffGetConfig'), api('getEmployeeByLineId')]).then(function(a){
+      var r = { status: 'success', config: a[0], linked: !!(a[1] && a[1].linked) };
+      if(!r.linked) return r;
+      r.employee = a[1].employee;
+      return Promise.all([api('liffGetLeaveTypes'), api('liffGetBalances')]).then(function(b){ r.leaveTypes = b[0]; r.balances = b[1]; return r; });
+    });
+  }
+
+  function applyConfig(c){
+    if(!c) return;
+    LF.be = c.buddhist_era; LF.docDue = c.doc_due_days || 5;
+    $('#nlDocHint').text('ยังไม่มีเอกสาร? ยื่นขออนุมัติก่อนได้ แล้วส่งตามหลังภายใน ' + LF.docDue + ' วันในเมนู "ประวัติ"');
+    if(c.theme_brand){ document.documentElement.style.setProperty('--brand', c.theme_brand); }
+    if(c.theme_accent){ document.documentElement.style.setProperty('--accent', c.theme_accent); }
+    if(c.app_name) $('#lfTitle, #splashTitle').text(c.app_name);
+    if(c.logo_url){
+      $('#lfLogo').attr('src', c.logo_url).removeClass('hidden'); $('#lfLogoIcon').addClass('hidden');
+      $('#splashLogo').attr('src', c.logo_url).removeClass('hidden'); $('#splashIcon').addClass('hidden');
+    }
+    var cfgId = String(c.liff_id || '').replace(/[^0-9A-Za-z_-]/g, '');
+    if(cfgId && cfgId !== LIFF_ID_FALLBACK && !LF.liffWarned){
+      LF.liffWarned = true;
+      pMark('⚠ LIFF ID ในหน้าตั้งค่า (' + cfgId + ') ไม่ตรงกับที่ฝังในหน้า (' + LIFF_ID_FALLBACK + ')');   // [PERF] แจ้งเฉพาะโหมด debug
+    }
+  }
+
+  /* แสดงข้อมูลหน้าแรก · stale = true คือข้อมูลรอบก่อนจากเครื่อง */
+  function applyBoot(r, stale){
+    applyConfig(r.config);
+    if(!r.linked){
+      if(stale) return;
+      $('#bootSkel').addClass('hidden'); splashHide(); $('#viewLink').removeClass('hidden');
+      return;
+    }
+    setMe(r.employee);
+    if(r.error){
+      $('#bootSkel').addClass('hidden'); splashHide();
+      $('#lfSub').text(r.error); toast('error', r.error);
+      return;
+    }
+    var keep = $('#nlType').val();
+    LF.types = (r.leaveTypes && r.leaveTypes.data) || [];
+    var o = '';
+    LF.types.forEach(function(t){ o += '<option value="' + t.id + '">' + esc(t.name) + '\x3c/option>'; });
+    $('#nlType').html(o);
+    if(keep && LF.types.some(function(t){ return t.id === keep; })) $('#nlType').val(keep);
+    LF.balances = (r.balances && r.balances.data) || [];
+    LF.curHalf = r.balances && r.balances.current_half;
+    if(!LF.appShown){ showApp(); pMark('แสดงหน้าแอป (ซ่อน splash)'); }
+    $('#bootSkel').addClass('hidden'); splashHide();
+    onTypeChange();
+    LF.fresh = !stale;
+    $('#lfUpdating').text('· กำลังอัปเดต…').toggleClass('hidden', !stale);
+    if(!stale) pMark('ฟอร์มยื่นลาพร้อมใช้ (ข้อมูลสด)');                             // [PERF]
+  }
+
+  /* หลังผูกบัญชีสำเร็จ — โหลดข้อมูลหน้าแรกใหม่ */
+  function checkLink(){ $('#bootSkel').removeClass('hidden'); return loadBoot(); }
 
   function setMe(e){
     LF.me = e;
@@ -555,14 +638,8 @@
   }
 
   function showApp(){
+    LF.appShown = true;
     $('#viewApp, #tabbar, #btnOpenProfile').removeClass('hidden');
-    api('liffGetLeaveTypes').then(function(r){
-      LF.types = r.data || [];
-      var o = '';
-      LF.types.forEach(function(t){ o += '<option value="' + t.id + '">' + esc(t.name) + '\x3c/option>'; });
-      $('#nlType').html(o);
-      loadBalanceMap(function(){ onTypeChange(); pMark('ฟอร์มยื่นลาพร้อมใช้ (โหลดครบ)'); });
-    });
     var tab = new URLSearchParams(location.search).get('tab');
     if(tab && $('#tab-' + tab).length) switchTab(tab);
   }
@@ -672,6 +749,7 @@
   function submitLeave(){
     var o = formObj();
     if(!o.leave_type_id || !o.start_date){ toast('error','กรุณาเลือกประเภทและวันที่ลา'); return; }
+    if(!LF.fresh){ toast('info','กำลังอัปเดตข้อมูลล่าสุด รอสักครู่แล้วกดอีกครั้ง'); return; }   // TASK_01 ขั้น 3: ห้ามยื่นจากข้อมูลรอบก่อน
     setBtnLoading('#btnSubmitLeave', true);
     var call = LF.changeOf ? api('liffRequestChange', LF.changeOf.id, o) : api('liffSubmitLeave', o);
     call.then(function(r){
