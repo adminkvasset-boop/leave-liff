@@ -717,17 +717,54 @@
     }).catch(function(e){ if(seq === LF.previewSeq){ $('#nlDays').text('-'); renderRules({ errors:[String(e.message || e)] }); } });
   }
 
-  function uploadFile(file){
+  /* [TASK_01 ขั้น 6] ย่อรูปฝั่งหน้าเว็บก่อนส่ง — ด้านยาวสุด 1600px, JPEG คุณภาพ 0.8
+     ใช้กับทุกจุดที่อัปโหลด (ใบเหลือง/ใบแพทย์/หลักฐานเดินทาง/เลขไมล์/รูปโปรไฟล์) เพราะทุกจุดเรียก uploadFile
+     PDF / SVG / GIF ส่งเหมือนเดิม · ย่อไม่สำเร็จ (เช่นเบราว์เซอร์เปิดไฟล์ไม่ได้) → ส่งไฟล์เดิม
+     ถ้าย่อแล้วไม่เล็กลง → ส่งไฟล์เดิม */
+  var IMG_MAX_SIDE = 1600, IMG_QUALITY = 0.8;
+  function readDataUrl(blob){
     return new Promise(function(resolve, reject){
-      if(file.size > 5*1024*1024){ reject(new Error('ไฟล์ ' + file.name + ' ใหญ่เกิน 5MB')); return; }
       var reader = new FileReader();
-      reader.onload = function(e){
-        api('liffUploadAttachment', e.target.result.split(',')[1], file.name, file.type).then(function(r){
-          if(r.status === 'success') resolve(r.file_id); else reject(new Error(r.message || 'อัปโหลดไม่สำเร็จ'));
-        }).catch(reject);
-      };
+      reader.onload = function(e){ resolve(e.target.result); };
       reader.onerror = function(){ reject(new Error('อ่านไฟล์ไม่สำเร็จ')); };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(blob);
+    });
+  }
+  function shrinkImage(file){
+    var t = String(file.type || '');
+    if(t.indexOf('image/') !== 0 || /svg|gif/.test(t) || !window.URL || !document.createElement('canvas').getContext) return Promise.resolve(null);
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, IMG_MAX_SIDE / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);   // PNG โปร่งใส → พื้นขาว
+          g.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){
+            if(!b || b.size >= file.size) { resolve(null); return; }           // ไม่เล็กลง → ใช้ไฟล์เดิม
+            pMark('ย่อรูป ' + w + '×' + h + ' → ' + cw + '×' + ch + ' · ' + Math.round(file.size/1024) + ' KB → ' + Math.round(b.size/1024) + ' KB');   // [PERF]
+            resolve({ blob: b, name: String(file.name || 'photo').replace(/\.[^.]*$/, '') + '.jpg', type: 'image/jpeg' });
+          }, 'image/jpeg', IMG_QUALITY);
+        } catch(e){ URL.revokeObjectURL(url); resolve(null); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+
+  function uploadFile(file){
+    return shrinkImage(file).then(function(sm){
+      var blob = sm ? sm.blob : file, name = sm ? sm.name : file.name, type = sm ? sm.type : file.type;
+      if(blob.size > 5*1024*1024) throw new Error('ไฟล์ ' + file.name + ' ใหญ่เกิน 5MB');
+      return readDataUrl(blob).then(function(dataUrl){
+        return api('liffUploadAttachment', dataUrl.split(',')[1], name, type);
+      });
+    }).then(function(r){
+      if(r.status === 'success') return r.file_id;
+      throw new Error(r.message || 'อัปโหลดไม่สำเร็จ');
     });
   }
 
