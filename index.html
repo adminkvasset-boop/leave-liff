@@ -77,8 +77,6 @@
     .form-label{ font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
     .day-pill{ background:oklch(0.96 0.02 264); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
     .seg{ display:flex; gap:6px; } .seg .form-check{ flex:1; }
-    .bal-item{ display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); }
-    .bal-item:last-child{ border-bottom:0; }
     .bal-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:8px; vertical-align:middle; }
     .bal-num b{ font-size:1.15rem; } .bal-num span{ font-size:.78rem; color:var(--muted); }
     .badge-st{ font-size:.72rem; padding:.3rem .6rem; border-radius:8px; }
@@ -142,10 +140,22 @@
     .chip.active{ background:var(--brand); border-color:var(--brand); color:#fff; }
 
     /* ── Balance progress bar ── */
-    .bal-bar{ height:5px; border-radius:3px; background:var(--line); margin-top:5px; overflow:hidden; }
-    .bal-bar-fill{ height:100%; border-radius:3px; transition:width .5s ease; }
-    .bal-item{ padding:12px 0; border-bottom:1px solid var(--line); }
-    .bal-item:last-child{ border-bottom:0; }
+    /* TASK_02: การ์ดสิทธิ์ต่อประเภท — เรียงเป็นชั้นจากบนลงล่าง (Balance.dc.html) */
+    .bal-card{ background:var(--surface); border-radius:20px; padding:18px 16px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
+    .bal-top{ display:flex; align-items:flex-start; gap:10px; }
+    .bal-name{ flex:1; min-width:0; font-size:18px; font-weight:700; line-height:1.35; }
+    .bal-name .bal-dot{ width:12px; height:12px; margin:0 8px 2px 0; }
+    .bal-period{ flex-shrink:0; font-size:14px; font-weight:600; color:var(--ink-2); background:var(--seg-bg); border-radius:20px; padding:4px 12px; white-space:nowrap; }
+    .bal-period.warn{ background:#FFEBD9; color:#8A3D00; }
+    .bal-num{ display:flex; align-items:baseline; flex-wrap:wrap; gap:0 6px; }
+    .bal-num b{ font-size:36px; font-weight:700; color:var(--brand); line-height:1.1; }
+    .bal-num .unit{ font-size:16px; color:var(--muted); }
+    .bal-bar{ height:10px; border-radius:5px; background:var(--seg-bg); overflow:hidden; }
+    .bal-bar-fill{ height:100%; border-radius:5px; background:var(--brand); }
+    .bal-sub{ font-size:14px; color:var(--muted); line-height:1.5; }
+    .bal-note{ font-size:14px; color:#6B4600; background:#FFF4DB; border-radius:12px; padding:10px 12px; line-height:1.5; }
+    .bal-msg{ font-size:16px; color:var(--ink-2); line-height:1.5; }
+    .pill{ display:inline-block; font-size:14px; color:var(--ink-2); background:#fff; border:1px solid var(--line); border-radius:20px; padding:4px 12px; }
 
     /* ── Holiday cards ── */
     .hol-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:12px; }
@@ -203,7 +213,6 @@
     .tag-kind{ background:#e0f2fe; color:#0369a1; }
     .hol-cell.off{ background:oklch(0.95 0.02 264); color:var(--muted); }
     .hol-cell.leave{ box-shadow:inset 0 -3px 0 #0ea5e9; }
-    .bal-sub{ font-size:.72rem; color:var(--muted); }
   </style>
 </head>
 <body>
@@ -334,8 +343,8 @@
         <button type="button" data-bal="stats" role="tab">สถิติที่ใช้ไป</button>
       </div>
       <div id="balPaneRemain">
-        <div class="small text-muted mb-2" id="balMeta"></div>
-        <div class="card-soft" id="balList"></div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="balMeta"></div>
+        <div id="balList"></div>
       </div>
       <div id="balPaneStats" class="hidden">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1051,27 +1060,44 @@
     $('#balList').html(skelRows(4));
     api('liffGetBalances').then(function(r){
       LF.balances = r.data || [];
-      $('#balYear').text('ปี ' + (r.year + (LF.be ? 543 : 0)));
-      $('#balMeta').text(LF.me ? ('กลุ่ม' + (LF.me.work_group === 'sales' ? 'พนักงานขาย' : 'พนักงานสำนักงาน') + ' · เวลาทำงาน ' + LF.me.work_hours + ' · หยุดประจำสัปดาห์: ' + LF.me.weekly_off_label) : '');
-      var html = '';
-      LF.balances.forEach(function(b){
-        var main = b.rows.filter(function(x){ return x.current; })[0] || b.rows[0];
-        if(!main) return;
-        var unlimited = main.cap === null;
-        var pct = !unlimited && main.cap > 0 ? Math.min(100, Math.round((main.used + main.pending) / main.cap * 100)) : 0;
-        var others = b.rows.filter(function(x){ return x !== main; }).map(function(x){ return x.label + ': เหลือ ' + (x.remaining === null ? '∞' : fmtDays(x.remaining)) + '/' + (x.cap === null ? '∞' : x.cap); }).join(' · ');
-        html += '<div class="bal-item"><div class="d-flex justify-content-between align-items-center">'
-          + '<div><span class="bal-dot" style="background:' + esc(b.color) + '">\x3c/span><span style="font-size:.9rem">' + esc(b.name) + '\x3c/span>'
-          + '<div class="bal-sub">' + esc(main.label) + (main.pending ? ' · รออนุมัติ ' + fmtDays(main.pending) : '') + '\x3c/div>\x3c/div>'
-          + '<div class="text-end"><b style="font-size:1.1rem">' + (unlimited ? '–' : (main.remaining % 1 ? fmtDays(main.remaining) : main.remaining)) + '\x3c/b> <span style="font-size:.76rem;color:var(--muted)">/ ' + (unlimited ? 'ไม่จำกัด' : main.cap + ' วัน') + '\x3c/span>\x3c/div>\x3c/div>'
-          + (!unlimited ? '<div class="bal-bar mt-1"><div class="bal-bar-fill" style="width:' + pct + '%;background:' + esc(b.color) + '">\x3c/div>\x3c/div>' : '')
-          + (others ? '<div class="bal-sub mt-1">' + esc(others) + '\x3c/div>' : '')
-          + (b.note ? '<div class="bal-sub mt-1" style="color:#b45309">' + esc(b.note) + '\x3c/div>' : '')
-          + '\x3c/div>';
-      });
-      $('#balList').html(html || '<div class="text-center text-muted py-3">ยังไม่มีข้อมูล\x3c/div>');
+      $('#balYear').text('· ปี ' + (r.year + (LF.be ? 543 : 0)));
+      var m = LF.me;
+      $('#balMeta').html(m ? ['กลุ่ม' + (m.work_group === 'sales' ? 'พนักงานขาย' : 'สำนักงาน'), m.work_hours, 'หยุด' + (m.weekly_off_label || '-')]
+        .map(function(t){ return '<span class="pill">' + esc(t) + '\x3c/span>'; }).join('') : '');
+      $('#balList').html(LF.balances.map(balCard).join('') || '<div class="text-center text-muted py-3">ยังไม่มีข้อมูล\x3c/div>');
     }).catch(function(){ $('#balList').html('<div class="text-center text-muted py-3">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
   }
+  /* "รอบ ก.ค.–ธ.ค. 2569" → "ก.ค.–ธ.ค. 69" · "ปี 2569" → "ปี 69" */
+  function shortPeriod(l){ return String(l || '').replace(/^รอบ /, '').replace(/(\d\d)(\d\d)$/, '$2'); }
+  /* การ์ดสิทธิ์ 1 ประเภท: ชื่อ+รอบ / ตัวเลขคงเหลือ / หลอด / หมายเหตุ+รอบอื่น (เต็มความกว้าง) */
+  function balCard(b){
+    var main = b.rows.filter(function(x){ return x.current; })[0] || b.rows[0];
+    if(!main) return '';
+    var noRight = !!b.note && /ติดต่อ HR|มีสิทธิ์ตั้งแต่/.test(b.note);   // ยังไม่มีข้อมูลวันบรรจุ / ยังไม่ครบอายุงาน
+    var top = '<div class="bal-top"><div class="bal-name"><span class="bal-dot" style="background:' + esc(b.color) + '">\x3c/span>' + esc(b.name) + '\x3c/div>';
+    if(main.cap === null){
+      // ไม่มีเพดานเป็นตัวเลข (ลาพักผ่อนต่อเนื่อง 7 วัน / ไม่จำกัด / ต่อครั้ง) → ข้อความเดียวที่อ่านรู้เรื่อง
+      var msg = noRight ? b.note
+        : b.unit === 'shared_annual' ? 'ใช้สิทธิ์ลาพักร้อนประจำปีร่วมกัน' + (main.used + main.pending ? ' · ใช้ไป ' + fmtDays(main.used + main.pending) : '')
+        : b.unit === 'request' ? shortPeriod(main.label).replace(/^ต่อครั้ง/, 'ลาได้ครั้งละ')
+        : 'ไม่จำกัดจำนวน' + (main.used + main.pending ? ' · ใช้ไป ' + fmtDays(main.used + main.pending) : '');
+      return '<article class="bal-card">' + top + (noRight ? '<span class="bal-period warn">ยังไม่มีสิทธิ์\x3c/span>' : '') + '\x3c/div>'
+        + '<div class="bal-msg">' + esc(msg) + '\x3c/div>\x3c/article>';
+    }
+    var rem = Math.max(0, Number(main.remaining) || 0), d = Math.floor(rem + 1e-9), h = Math.round((rem - d) * 8 * 10) / 10;
+    var pct = main.cap > 0 ? Math.max(0, Math.min(100, Math.round(rem / main.cap * 100))) : 0;
+    var others = b.rows.filter(function(x){ return x !== main; }).map(function(x){
+      return x.label + ': เหลือ ' + (x.remaining === null ? 'ไม่จำกัด' : (x.remaining % 1 ? fmtDays(x.remaining) + ' / ' + x.cap + ' วัน' : x.remaining + ' / ' + x.cap));
+    });
+    return '<article class="bal-card">' + top + '<span class="bal-period">' + esc(shortPeriod(main.label)) + '\x3c/span>\x3c/div>'
+      + '<div class="bal-num"><b>' + d + '\x3c/b><span class="unit">' + (h ? 'วัน ' + h + ' ชม. ' : '') + '/ ' + main.cap + ' วัน\x3c/span>'
+      + (main.pending ? '<span class="unit">· รออนุมัติ ' + esc(fmtDays(main.pending)) + '\x3c/span>' : '') + '\x3c/div>'
+      + '<div class="bal-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div class="bal-bar-fill" style="width:' + pct + '%">\x3c/div>\x3c/div>'
+      + (b.note ? '<div class="bal-note">' + esc(b.note) + '\x3c/div>' : '')
+      + (others.length ? '<div class="bal-sub">' + esc(others.join(' · ')) + '\x3c/div>' : '')
+      + '\x3c/article>';
+  }
+
 
   /* ── วันหยุดของฉัน + สลับวันหยุด ── */
   function loadCalendar(){
