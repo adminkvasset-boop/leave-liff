@@ -168,6 +168,14 @@
     .rule-box ul{ margin:0; padding-left:18px; }
     .rule-err{ background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; }
     .rule-warn{ background:#fff7ed; border:1px solid #fed7aa; color:#c2410c; }
+    /* TASK_03 ข้อ E: การ์ด "ยื่นให้" (เฉพาะผู้อนุมัติ) */
+    .px-card{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:10px; }
+    .px-card.proxy{ border-color:#f97316; background:#fff7ed; }
+    .px-card .px-lbl{ font-size:.75rem; color:var(--muted); }
+    .px-card .px-name{ font-weight:600; font-size:.95rem; }
+    .px-note{ display:none; font-size:.78rem; color:#9a3412; background:#ffedd5; border-radius:10px; padding:8px 12px; margin:-4px 0 10px; }
+    .px-card.proxy + .px-note{ display:block; }
+    .px-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 6px; border-bottom:1px solid var(--line); min-height:44px; cursor:pointer; }
     .doc-block{ border:1px dashed var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
     .doc-block .ttl{ font-size:.84rem; font-weight:500; }
     .doc-block .sub{ font-size:.72rem; color:var(--muted); }
@@ -228,6 +236,8 @@
   <div class="hidden" id="viewApp">
     <!-- ยื่นลา -->
     <div class="lf-body tab-pane" id="tab-new">
+      <div class="px-card hidden" data-ctx="leave"><div><div class="px-lbl">ยื่นให้</div><div class="px-name">ตัวเอง</div></div><button class="mini-btn brand px-change" type="button" style="min-height:44px">เปลี่ยน</button></div>
+      <div class="px-note">กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า "บันทึกแทนโดย <span class="px-me"></span>" และแจ้งพนักงานทาง LINE</div>
       <div class="card-soft">
         <h6 class="mb-3" id="nlFormTitle">ยื่นใบลา</h6>
         <div class="hidden mb-3" id="nlChangeBanner"
@@ -296,6 +306,8 @@
 
     <!-- เบิกค่าน้ำมัน -->
     <div class="lf-body tab-pane hidden" id="tab-fuel">
+      <div class="px-card hidden" data-ctx="fuel"><div><div class="px-lbl">ยื่นให้</div><div class="px-name">ตัวเอง</div></div><button class="mini-btn brand px-change" type="button" style="min-height:44px">เปลี่ยน</button></div>
+      <div class="px-note">กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า "บันทึกแทนโดย <span class="px-me"></span>" และแจ้งพนักงานทาง LINE</div>
       <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="mb-0">เบิกค่าน้ำมัน</h6>
         <select class="form-select form-select-sm" id="fuMonth" style="width:auto"></select>
@@ -422,6 +434,9 @@
   var LIFF_ID_FALLBACK = '2011305852-zNkhYdl4';  // ← LIFF ID สำรอง (แอป HR) ใช้เมื่อค่าในหน้าตั้งค่าว่างหรือรูปแบบผิด
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxTEmdbgihU9giuh9wLxKvguj7RbrLgZMasuNj-seft781hq0DZlMY5jPJiExuawH6nrw/exec';  // ← URL ของ Web App (Deploy) — เปลี่ยนเมื่อ deploy ใหม่
 
+  /* TASK_03 ข้อ E: ฟังก์ชันที่ส่ง forEmpId ได้ (ยื่นใหม่ + น้ำมัน เท่านั้น — ตรงกับฝั่งเซิร์ฟเวอร์) */
+  var PX_FNS = { liffGetLeaveTypes:1, liffGetBalances:1, liffPreview:1, liffSubmitLeave:1, liffUploadAttachment:1, liffFuelGet:1, liffFuelSaveTrip:1, liffFuelDeleteTrip:1, liffFuelSubmit:1, liffFuelExport:1 };
+
   /* ── API: ทุกคำขอแนบ LINE ID token ให้เซิร์ฟเวอร์ยืนยันตัวตนเอง (ไม่ส่ง userId จากหน้าเว็บ) ── */
   function api(fn){
     var args = Array.prototype.slice.call(arguments, 1);
@@ -430,7 +445,8 @@
     try { idToken = (window.liff && liff.getIDToken) ? liff.getIDToken() : null; } catch(e){}
     return fetch(GAS_URL, {
       method: 'POST',
-      body: JSON.stringify({ fn: fn, args: args, idToken: idToken, debug: PERF.on || undefined })  // [PERF] debug: ขอเวลาฝั่งเซิร์ฟเวอร์เฉพาะตอนเปิด ?debug=1
+      body: JSON.stringify({ fn: fn, args: args, idToken: idToken, debug: PERF.on || undefined,  // [PERF] debug: ขอเวลาฝั่งเซิร์ฟเวอร์เฉพาะตอนเปิด ?debug=1
+        forEmpId: (LF.forEmp && PX_FNS[fn]) ? LF.forEmp.id : undefined })                       // TASK_03 ข้อ E: บันทึกแทน (เซิร์ฟเวอร์ตรวจสิทธิ์)
     }).then(function(r){
       return r.text().then(function(txt){
         try { return JSON.parse(txt); }
@@ -486,6 +502,7 @@
     $('#holNext').on('click', function(){ changeHolMonth(1); });
     $('#btnOpenProfile').on('click', openProfileSheet);
     $('#btnSwap').on('click', submitSwap);
+    $(document).on('click', '.px-change', function(){ pxOpen($(this).closest('.px-card').data('ctx')); });   // TASK_03 ข้อ E
   });
 
   function switchTab(t){
@@ -595,6 +612,7 @@
       return;
     }
     setMe(r.employee);
+    LF.canProxy = !!r.can_proxy; pxRender();
     if(r.error){
       $('#bootSkel').addClass('hidden'); splashHide();
       $('#lfSub').text(r.error); toast('error', r.error);
@@ -611,6 +629,7 @@
     if(!LF.appShown){ showApp(); pMark('แสดงหน้าแอป (ซ่อน splash)'); }
     $('#bootSkel').addClass('hidden'); splashHide();
     onTypeChange();
+    if(LF.forEmp) pxReloadLeave();   // กำลังบันทึกแทนอยู่ → อย่าเอาข้อมูลของตัวเองทับ
     LF.fresh = !stale;
     $('#lfUpdating').text('· กำลังอัปเดต…').toggleClass('hidden', !stale);
     if(!stale) pMark('ฟอร์มยื่นลาพร้อมใช้ (ข้อมูลสด)');                             // [PERF]
@@ -621,7 +640,7 @@
 
   function setMe(e){
     LF.me = e;
-    $('#tabFuel').toggleClass('hidden', !e.fuel_eligible);
+    $('#tabFuel').toggleClass('hidden', !e.fuel_eligible && !LF.canProxy);
     $('#lfSub').text(e.name + (e.department_name ? ' · ' + e.department_name : ''));
   }
 
@@ -799,7 +818,7 @@
       var wasChange = !!LF.changeOf;
       exitChangeMode(true);
       resetForm();
-      loadBalanceMap(onTypeChange);
+      if(LF.forEmp){ pxSelect(null); } else loadBalanceMap(onTypeChange);   // บันทึกแทนเสร็จ → กลับเป็นตัวเองอัตโนมัติ
       if(wasChange) switchTab('history');
     }).catch(function(e){
       setBtnLoading('#btnSubmitLeave', false);
@@ -811,6 +830,7 @@
   /* ── ขอเปลี่ยนวัน: ใช้ฟอร์มเดิม ประเภทลาคงเดิม ── */
   function startChange(id){
     var d = LF_HIST.filter(function(x){ return x.id === id; })[0]; if(!d) return;
+    if(LF.forEmp) pxSelect(null, true);   // ขอเปลี่ยนวันทำได้เฉพาะใบของตัวเอง
     LF.changeOf = d;
     switchTab('new');
     $('#nlType').val(d.leave_type_id).prop('disabled', true);
@@ -1087,6 +1107,59 @@
   }
 
 
+  /* ── TASK_03 ข้อ E: โหมด "บันทึกแทน" (ผู้อนุมัติ) ── */
+  function pxRender(){
+    var on = !!LF.forEmp;
+    $('.px-card').toggleClass('hidden', !LF.canProxy).toggleClass('proxy', on);
+    $('.px-card .px-name').text(on ? LF.forEmp.name + (LF.forEmp.dept ? ' · ' + LF.forEmp.dept : '') : 'ตัวเอง');
+    $('.px-me').text((LF.me && LF.me.name) || '');
+    $('#tabFuel').toggleClass('hidden', !(LF.me && LF.me.fuel_eligible) && !LF.canProxy);
+  }
+  function pxOpen(ctx){
+    $('#sheetBody').html('<div class="text-center text-muted py-3">กำลังโหลดรายชื่อ...\x3c/div>');
+    $('#detailSheet').addClass('show');
+    var go = function(list){
+      var rows = list.filter(function(e){ return ctx !== 'fuel' || e.fuel_eligible; }).filter(function(e){ return !LF.me || e.id !== LF.me.id; });
+      var h = '<b style="font-size:1rem">ยื่นให้ใคร?\x3c/b><input class="form-control mt-2 mb-2" id="pxSearch" placeholder="ค้นหาชื่อ / ชื่อเล่น / ฝ่าย">'
+        + '<div class="px-row" data-id=""><div><b>ตัวเอง\x3c/b><div class="small text-muted">' + esc((LF.me && LF.me.name) || '') + '\x3c/div>\x3c/div>' + (!LF.forEmp ? '<i class="fi fi-rr-check" style="color:var(--brand)">\x3c/i>' : '') + '\x3c/div>'
+        + rows.map(function(e){
+            return '<div class="px-row" data-id="' + esc(e.id) + '" data-q="' + esc((e.name + ' ' + e.nickname + ' ' + e.dept).toLowerCase()) + '"><div><b>' + esc(e.name) + '\x3c/b>' + (e.nickname ? ' (' + esc(e.nickname) + ')' : '')
+              + '<div class="small text-muted">' + esc(e.dept || '-') + '\x3c/div>\x3c/div>' + (LF.forEmp && LF.forEmp.id === e.id ? '<i class="fi fi-rr-check" style="color:var(--brand)">\x3c/i>' : '') + '\x3c/div>';
+          }).join('')
+        + (ctx === 'fuel' ? '<div class="small text-muted mt-2">แสดงเฉพาะฝ่ายที่มีสิทธิ์เบิกค่าน้ำมัน\x3c/div>' : '');
+      $('#sheetBody').html(h);
+      $('#pxSearch').on('input', function(){ var q = this.value.trim().toLowerCase(); $('.px-row[data-q]').each(function(){ $(this).toggle(!q || $(this).data('q').indexOf(q) !== -1); }); });
+      $('.px-row').on('click', function(){
+        var id = String($(this).data('id') || '');
+        closeSheet();
+        pxSelect(id ? LF.pxList.filter(function(e){ return e.id === id; })[0] : null);
+      });
+    };
+    if(LF.pxList) return go(LF.pxList);
+    api('liffProxyListEmployees').then(function(r){ LF.pxList = r.data || []; go(LF.pxList); })
+      .catch(function(e){ $('#sheetBody').html('<div class="text-danger py-3">' + esc(e.message || e) + '\x3c/div>'); });
+  }
+  /* เลือกคน (null = ตัวเอง) → โหลดประเภทลา/สิทธิ์/น้ำมันของคนนั้น */
+  function pxSelect(emp, quiet){
+    LF.forEmp = emp || null;
+    pxRender();
+    if(quiet) return;
+    resetForm();
+    pxReloadLeave();
+    if(!$('#tab-fuel').hasClass('hidden')){ $('#fuId').val(''); loadFuel(); }
+    if(emp) toast('info', 'กำลังบันทึกแทน ' + emp.name);
+  }
+  function pxReloadLeave(){
+    LF.fresh = false; $('#lfUpdating').text('· กำลังโหลดข้อมูล…').removeClass('hidden');
+    Promise.all([api('liffGetLeaveTypes'), api('liffGetBalances')]).then(function(a){
+      LF.types = (a[0] && a[0].data) || [];
+      $('#nlType').html(LF.types.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '\x3c/option>'; }).join(''));
+      LF.balances = (a[1] && a[1].data) || []; LF.curHalf = a[1] && a[1].current_half;
+      onTypeChange(); preview();
+      LF.fresh = true; $('#lfUpdating').addClass('hidden');
+    }).catch(function(e){ $('#lfUpdating').text('· โหลดไม่สำเร็จ'); toast('error', String(e.message || e)); });
+  }
+
   /* ── เบิกค่าน้ำมัน ── */
   var FU = { data: null, photoStart: '', photoEnd: '' };
   var FU_ST = { SUBMITTED:['รออนุมัติ','#f59e0b'], APPROVED:['อนุมัติแล้ว','#10b981'], RETURNED:['ส่งกลับให้แก้','#ef4444'] };
@@ -1186,7 +1259,7 @@
     Swal.fire({ title:'ส่งเบิกเดือน ' + r.month_label + '?', html: r.trips.length + ' เที่ยว · ' + r.total_km + ' กม.<br><b>' + r.amount.toLocaleString() + ' บาท\x3c/b><br><small class="text-muted">ส่งแล้วแก้/เพิ่มเที่ยวของเดือนนี้ไม่ได้ จนกว่าผู้อนุมัติจะส่งกลับ\x3c/small>',
       icon:'question', showCancelButton:true, confirmButtonText:'ส่งเบิก', cancelButtonText:'ยกเลิก' }).then(function(res){
       if(!res.isConfirmed) return;
-      api('liffFuelSubmit', r.month).then(function(x){ if(x.status === 'success') alertList('success', 'ส่งเบิกแล้ว', x.message); else alertList('error', 'ส่งไม่ได้', x.message); loadFuel(r.month); })
+      api('liffFuelSubmit', r.month).then(function(x){ if(x.status === 'success'){ alertList('success', 'ส่งเบิกแล้ว', x.message); if(LF.forEmp){ pxSelect(null); return; } } else alertList('error', 'ส่งไม่ได้', x.message); loadFuel(r.month); })
         .catch(function(e){ alertList('warning', 'ไม่แน่ใจว่าส่งสำเร็จหรือไม่', 'ดูสถานะก่อนส่งซ้ำ\n(' + (e.message || e) + ')'); loadFuel(r.month); });
     });
   }
