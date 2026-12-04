@@ -182,6 +182,20 @@
     .bal-bar-fill{ height:100%; border-radius:5px; background:var(--brand); }
     .bal-sub{ font-size:14px; color:var(--muted); line-height:1.5; }
     .bal-note{ font-size:14px; color:#6B4600; background:#FFF4DB; border-radius:12px; padding:10px 12px; line-height:1.5; }
+    /* ── สถิติ (TASK_02 ขั้น 4) ── */
+    .st-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .st-head .t{ font-size:18px; font-weight:700; color:var(--ink); }
+    .st-head .form-select{ width:auto; min-height:44px; font-size:16px; }
+    .st-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+    .st-tile{ background:#fff; border-radius:16px; padding:14px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
+    .st-tile .l{ font-size:14px; color:var(--muted); }
+    .st-tile .v{ font-size:30px; font-weight:700; color:var(--ink); line-height:1.25; }
+    .st-tile .v span{ font-size:15px; font-weight:600; margin-left:4px; }
+    .st-row{ background:#fff; border-radius:16px; padding:16px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
+    .st-row .top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+    .st-row .nm{ font-size:16px; font-weight:600; color:var(--ink); }
+    .st-row .val{ font-size:17px; font-weight:700; color:var(--ink); white-space:nowrap; }
+    .st-row .sub{ font-size:14px; color:var(--muted); }
     .bal-msg{ font-size:16px; color:var(--ink-2); line-height:1.5; }
     .pill{ display:inline-block; font-size:14px; color:var(--ink-2); background:#fff; border:1px solid var(--line); border-radius:20px; padding:4px 12px; }
 
@@ -452,9 +466,13 @@
         <div id="balList"></div>
       </div>
       <div id="balPaneStats" class="hidden">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span style="font-size:17px;font-weight:700">สถิติการลา</span>
-          <select class="form-select" id="statsYear" style="width:auto" aria-label="เลือกปี"></select>
+        <div class="st-head">
+          <span class="t">สถิติที่ใช้ไป</span>
+          <select class="form-select" id="statsYear" aria-label="เลือกปี"></select>
+        </div>
+        <div class="st-tiles">
+          <div class="st-tile"><div class="l" id="stUsedLbl">ลาไปแล้วปีนี้</div><div class="v" id="stUsed">–</div></div>
+          <div class="st-tile"><div class="l">รออนุมัติ</div><div class="v" id="stPending">–</div></div>
         </div>
         <div id="statsList"></div>
       </div>
@@ -1634,21 +1652,33 @@
     $('#balPaneRemain').toggleClass('hidden', k !== 'remain'); $('#balPaneStats').toggleClass('hidden', k !== 'stats');
     if(k === 'stats') loadStats();
   }
+  /* "3 วัน 2 ชม." → ตัวเลขใหญ่ + หน่วยเล็ก */
+  function bigNum(txt){ return esc(txt).replace(/(\d+(?:\.\d+)?) (วัน|ชม\.|รายการ)/g, '$1<span>$2\x3c/span> ').trim(); }
   function loadStats(){
-    var year = $('#statsYear').val() || new Date().getFullYear();
-    $('#statsList').html('<div class="text-center py-4"><div class="spinner-border spinner-border-sm">\x3c/div>\x3c/div>');
+    var year = Number($('#statsYear').val() || new Date().getFullYear()), yTxt = year + (LF.be ? 543 : 0);
+    $('#stUsedLbl').text(year === new Date().getFullYear() ? 'ลาไปแล้วปีนี้' : 'ลาไปแล้วปี ' + yTxt);
+    $('#stUsed, #stPending').text('–');
+    $('#statsList').html(skelRows(3));
+    // รออนุมัติ: นับจากประวัติของตัวเอง (ใบที่เริ่มในปีที่เลือก)
+    api('liffGetHistory').then(function(r){ LF_HIST = r.data || [];
+      var n = LF_HIST.filter(function(d){ return d.status === 'SUBMITTED' && String(d.start_date).substring(0, 4) === String(year); }).length;
+      $('#stPending').html(bigNum(n + ' รายการ'));
+    }).catch(function(){});
     api('liffGetMyStats', year).then(function(r){
-      if(r.status !== 'success' || !r.data.length){ $('#statsList').html('<div class="text-center text-muted py-4">ยังไม่มีข้อมูลการลาในปีนี้\x3c/div>'); return; }
-      var total = r.data.reduce(function(a, d){ return a + d.days; }, 0);
-      var html = '<div class="card-soft mb-3" style="background:linear-gradient(135deg,var(--brand),var(--brand-700));color:#fff"><div style="font-size:.82rem;opacity:.85">ลาทั้งหมดในปี ' + (Number(year) + (LF.be?543:0)) + '\x3c/div><div style="font-size:2rem;font-weight:700;line-height:1.2">' + total + '\x3c/div><div style="font-size:.82rem;opacity:.85">วัน\x3c/div>\x3c/div>';
-      r.data.forEach(function(d){
+      var data = r.status === 'success' ? (r.data || []) : [];
+      var total = data.reduce(function(a, d){ return a + (Number(d.days) || 0); }, 0);
+      $('#stUsed').html(bigNum(fmtDays(total)));
+      if(!data.length){ $('#statsList').html('<div class="empty-box">ยังไม่มีการลาในปี ' + yTxt + '<br><span style="font-size:14px;color:var(--muted)">นับเฉพาะใบที่อนุมัติแล้ว เมื่อมีการลา สถิติจะแสดงที่นี่\x3c/span>\x3c/div>'); return; }
+      data.sort(function(a, b){ return b.days - a.days; });
+      var html = '';
+      data.forEach(function(d){
         var pct = total > 0 ? Math.round(d.days / total * 100) : 0;
-        html += '<div class="card-soft"><div class="d-flex justify-content-between align-items-center mb-2"><span style="font-size:.9rem;font-weight:500"><span class="bal-dot" style="background:' + esc(d.color) + '"></span>' + esc(d.name) + '\x3c/span><span style="font-size:.9rem;font-weight:600">' + fmtDays(d.days) + '\x3c/span>\x3c/div>'
-          + '<div style="background:#f1f5f9;border-radius:99px;height:8px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + esc(d.color) + ';border-radius:99px">\x3c/div>\x3c/div>'
-          + '<div style="font-size:.74rem;color:var(--muted);margin-top:4px">' + d.count + ' ครั้ง · ' + pct + '%\x3c/div>\x3c/div>';
+        html += '<div class="st-row"><div class="top"><span class="nm"><span class="bal-dot" style="background:' + esc(d.color) + '">\x3c/span>' + esc(d.name) + '\x3c/span><span class="val">' + fmtDays(d.days) + '\x3c/span>\x3c/div>'
+          + '<div class="bal-bar"><div class="bal-bar-fill" style="width:' + pct + '%;background:' + esc(d.color) + '">\x3c/div>\x3c/div>'
+          + '<div class="sub">' + d.count + ' ครั้ง · ' + pct + '% ของวันลาทั้งหมด\x3c/div>\x3c/div>';
       });
-      $('#statsList').html(html);
-    }).catch(function(){ $('#statsList').html('<div class="text-center text-muted py-3">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
+      $('#statsList').html(html + '<div style="font-size:14px;color:var(--muted);text-align:center;margin-top:4px">นับเฉพาะใบที่อนุมัติแล้ว\x3c/div>');
+    }).catch(function(){ $('#statsList').html('<div class="empty-box">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
   }
   </script>
 </body>
