@@ -259,7 +259,20 @@
           <option value="full">เต็มวัน</option>
           <option value="morning">ครึ่งวันเช้า</option>
           <option value="afternoon">ครึ่งวันบ่าย</option>
+          <option value="hours">ระบุชั่วโมง</option>
         </select>
+        <!-- TASK_03 ข้อ B: ลาเป็นชั่วโมง (ลาป่วย / ลาพักร้อน) ทีละ 1 ชม. หักพักเที่ยง 12:00–13:00 -->
+        <div class="hidden mt-2" id="nlHoursBox">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label">ตั้งแต่เวลา</label><select class="form-select" id="nlTimeFrom"></select></div>
+            <div class="col-6"><label class="form-label">ถึงเวลา</label><select class="form-select" id="nlTimeTo"></select></div>
+          </div>
+          <small class="text-muted">ลงทีละ 1 ชั่วโมง · หักพักเที่ยง 12:00–13:00 ให้อัตโนมัติ · 8 ชม. = 1 วัน</small>
+          <div class="hidden mt-2" id="nlSpecialBox">
+            <label class="d-flex align-items-center gap-2" style="min-height:44px"><input type="checkbox" class="form-check-input m-0" id="nlSpecial" style="width:22px;height:22px"> ขอเป็นกรณีพิเศษ (เวลาชนกับเพื่อนในฝ่าย)</label>
+            <textarea class="form-control hidden" id="nlSpecialReason" rows="2" placeholder="เหตุผลที่ขอเป็นกรณีพิเศษ"></textarea>
+          </div>
+        </div>
         <div class="day-pill my-2"><span class="small text-muted">จำนวนวันลา (นับเฉพาะวันทำงานของคุณ)</span><b id="nlDays">-</b></div>
         <div id="nlRules"></div>
         <label class="form-label">เหตุผล</label>
@@ -480,7 +493,16 @@
   function todayIso(){ var d = new Date(); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
   var ST = { SUBMITTED:['รออนุมัติ','#f59e0b'], APPROVED:['อนุมัติ','#10b981'], REJECTED:['ไม่อนุมัติ','#ef4444'], CANCELLED:['ยกเลิก','#94a3b8'], CHANGED:['เปลี่ยนวันแล้ว','#0ea5e9'] };
   var DOC_LABEL = { yellow:'รูปใบเหลือง', medical:'ใบรับรองแพทย์', travel:'หลักฐานการเดินทาง' };
-  function rangeText(d){ var t = fmtBE(d.start_date) + (d.end_date && d.end_date !== d.start_date ? ' – ' + fmtBE(d.end_date) : ''); if(d.start_half === 'morning') t += ' (ครึ่งเช้า)'; if(d.start_half === 'afternoon') t += ' (ครึ่งบ่าย)'; return t; }
+  function rangeText(d){ var t = fmtBE(d.start_date) + (d.end_date && d.end_date !== d.start_date ? ' – ' + fmtBE(d.end_date) : ''); if(d.start_half === 'morning') t += ' (ครึ่งเช้า)'; if(d.start_half === 'afternoon') t += ' (ครึ่งบ่าย)'; if(d.start_half === 'hours') t += d.start_time && d.end_time ? ' ' + d.start_time + '–' + d.end_time + ' น.' : ' (รายชั่วโมง)'; return t; }
+  /* TASK_03 ข้อ B: จำนวนวันที่มีเศษจากลารายชั่วโมง → "3 วัน 3 ชม." (เทียบเท่า _fmtDaysTH_ ฝั่งเซิร์ฟเวอร์ · 1 วัน = 8 ชม.) */
+  function fmtDays(n){
+    n = Math.round(Number(n || 0) * 1000) / 1000;
+    var neg = n < 0; n = Math.abs(n);
+    var d = Math.floor(n + 1e-9), h = Math.round((n - d) * 8 * 10) / 10;
+    if(h >= 8){ d += 1; h = 0; }
+    return (neg ? '-' : '') + (d || !h ? d + ' วัน' : '') + (h ? (d ? ' ' : '') + h + ' ชม.' : '');
+  }
+  function amountText(d){ return d.amount_text || (d.total_days + ' วัน'); }
 
   $(document).ready(function(){
     initLiff();
@@ -489,7 +511,9 @@
     $('#nlType').on('change', function(){ onTypeChange(); preview(); });
     $('#nlStart').on('change', function(){ if(!$('#nlEnd').val() || $('#nlEnd').val() < $('#nlStart').val()) $('#nlEnd').val($('#nlStart').val()); syncHalf(); preview(); });
     $('#nlEnd').on('change', function(){ syncHalf(); preview(); });
-    $('#nlHalf').on('change', preview);
+    $('#nlHalf').on('change', function(){ syncHalf(); preview(); });
+    $('#nlTimeFrom, #nlTimeTo, #nlSpecialReason').on('change', preview);
+    $('#nlSpecial').on('change', function(){ $('#nlSpecialReason').toggleClass('hidden', !this.checked); preview(); });
     $('.doc-file').on('change', onDocFile);
     $('.tabbar button').on('click', function(){ switchTab($(this).data('tab')); });
     $('#btnCancelChange').on('click', exitChangeMode);
@@ -675,7 +699,7 @@
     if(!b) return '';
     var row = b.rows.filter(function(x){ return x.current; })[0] || b.rows[0];
     if(!row) return '';
-    var t = row.remaining === null ? 'ไม่จำกัดจำนวน' : ('คงเหลือ ' + row.remaining + ' วัน (' + row.label + ')');
+    var t = row.remaining === null ? 'ไม่จำกัดจำนวน' : ('คงเหลือ ' + fmtDays(row.remaining) + ' (' + row.label + ')');
     if(b.note) t += ' · ' + b.note;
     return t;
   }
@@ -692,15 +716,43 @@
   function syncHalf(){
     var t = curType();
     var single = $('#nlStart').val() && $('#nlStart').val() === $('#nlEnd').val();
-    var ok = single && t && t.allow_half;
-    if(!ok) $('#nlHalf').val('full');
-    $('#nlHalf').prop('disabled', !ok);
+    var okHalf = !!(single && t && t.allow_half), okHours = !!(single && t && t.allow_hours);
+    var v = document.getElementById('nlHalf').value;   // อ่านก่อนปิดตัวเลือก (jQuery คืน null ถ้าตัวที่เลือกถูกปิด)
+    $('#nlHalf option[value="morning"], #nlHalf option[value="afternoon"]').prop('disabled', !okHalf);
+    $('#nlHalf option[value="hours"]').prop('disabled', !okHours).text(t && !t.allow_hours ? 'ระบุชั่วโมง (เฉพาะลาป่วย/ลาพักร้อน)' : 'ระบุชั่วโมง');
+    if((v === 'morning' || v === 'afternoon') && !okHalf) $('#nlHalf').val('full');
+    if(v === 'hours' && !okHours) $('#nlHalf').val('full');
+    $('#nlHalf').prop('disabled', !okHalf && !okHours);
+    syncHours();
+  }
+  /* ช่องเวลา: ตามเวลาทำงานของคนที่ลา (ฝ่ายขาย 09–18 · สำนักงาน 09–17) — เซิร์ฟเวอร์ตรวจซ้ำทุกครั้ง */
+  function workSpan(){
+    if(!LF.forEmp && LF.me && LF.me.work_start) return [LF.me.work_start, LF.me.work_end];
+    var g = LF.forEmp ? LF.forEmp.work_group : (LF.me && LF.me.work_group);
+    return g === 'sales' ? ['09:00', '18:00'] : ['09:00', '17:00'];
+  }
+  function syncHours(){
+    var on = $('#nlHalf').val() === 'hours';
+    $('#nlHoursBox').toggleClass('hidden', !on);
+    if(!on) return;
+    var w = workSpan(), a = parseInt(w[0], 10), b = parseInt(w[1], 10), key = a + '-' + b;
+    if($('#nlTimeFrom').data('span') !== key){
+      var hh = function(h){ return ('0' + h).slice(-2) + ':00'; }, f = '', o = '';
+      for(var h = a; h < b; h++) f += '<option value="' + hh(h) + '">' + hh(h) + '</option>';
+      for(var k = a + 1; k <= b; k++) o += '<option value="' + hh(k) + '">' + hh(k) + '</option>';
+      $('#nlTimeFrom').html(f).data('span', key).val(hh(Math.max(a, 13 <= b - 1 ? 13 : a)));
+      $('#nlTimeTo').html(o).val(hh(Math.min(b, 13 <= b - 1 ? 15 : a + 1)));
+    }
+    var g = LF.forEmp ? LF.forEmp.work_group : (LF.me && LF.me.work_group);
+    $('#nlSpecialBox').toggleClass('hidden', g !== 'sales');
   }
 
   function formObj(){
     return {
       leave_type_id: $('#nlType').val(), start_date: $('#nlStart').val(), end_date: $('#nlEnd').val() || $('#nlStart').val(),
       start_half: $('#nlHalf').val(), reason: $('#nlReason').val().trim(),   // TASK_03 ข้อ C: ไม่มีช่องผู้ติดต่อระหว่างลาแล้ว
+      start_time: $('#nlHalf').val() === 'hours' ? $('#nlTimeFrom').val() : '', end_time: $('#nlHalf').val() === 'hours' ? $('#nlTimeTo').val() : '',
+      special_request: $('#nlHalf').val() === 'hours' && $('#nlSpecial').is(':checked'), special_reason: $('#nlSpecialReason').val().trim(),
       attachments: LF.docs
     };
   }
@@ -722,7 +774,7 @@
     api('liffPreview', o, LF.changeOf ? LF.changeOf.id : null).then(function(r){
       if(seq !== LF.previewSeq) return;
       if(r.status !== 'success'){ $('#nlDays').text('-'); renderRules({ errors:[r.message] }); LF.previewOk = false; return; }
-      $('#nlDays').text(r.days > 0 ? r.days + ' วัน' : '-');
+      $('#nlDays').text(r.hours > 0 ? r.hours + ' ชม. (' + (Math.round(r.days * 1000) / 1000) + ' วัน)' : (r.days > 0 ? r.days + ' วัน' : '-'));
       renderRules(r);
       LF.previewOk = !(r.errors && r.errors.length);
     }).catch(function(e){ if(seq === LF.previewSeq){ $('#nlDays').text('-'); renderRules({ errors:[String(e.message || e)] }); } });
@@ -797,7 +849,8 @@
   }
 
   function resetForm(){
-    $('#nlReason, #nlStart, #nlEnd').val(''); $('#nlHalf').val('full');
+    $('#nlReason, #nlStart, #nlEnd, #nlSpecialReason').val(''); $('#nlHalf').val('full');
+    $('#nlSpecial').prop('checked', false); $('#nlSpecialReason').addClass('hidden');
     $('.doc-file').val(''); $('.doc-status').html('');
     LF.docs = { yellow: [], medical: [], travel: [] };
     $('#nlDays').text('-'); $('#nlRules').html(''); LF.previewOk = false;
@@ -836,7 +889,7 @@
     $('#nlType').val(d.leave_type_id).prop('disabled', true);
     $('#nlStart').val(''); $('#nlEnd').val(''); $('#nlHalf').val('full');
     $('#nlReason').val(d.reason || '');
-    $('#nlChangeNo').text(d.request_no); $('#nlChangeOld').text(rangeText(d) + ' · ' + d.total_days + ' วัน');
+    $('#nlChangeNo').text(d.request_no); $('#nlChangeOld').text(rangeText(d) + ' · ' + amountText(d));
     $('#nlChangeBanner').removeClass('hidden');
     $('#nlFormTitle').text('ขอเปลี่ยนวันลา');
     $('#btnSubmitLeave').text('ส่งคำขอเปลี่ยนวัน');
@@ -884,7 +937,7 @@
         + '<div class="d-flex justify-content-between align-items-start">'
         + '<div><b>' + esc(d.leave_type_name) + '\x3c/b>' + tags + '<div class="no">' + esc(d.request_no) + '\x3c/div>\x3c/div>'
         + '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>\x3c/div>'
-        + '<div class="small mt-1">' + rangeText(d) + ' · ' + d.total_days + ' วัน\x3c/div>'
+        + '<div class="small mt-1">' + rangeText(d) + ' · ' + esc(amountText(d)) + '\x3c/div>'
         + (d.last_comment ? '<div class="small text-muted mt-1">' + esc(d.last_comment) + '\x3c/div>' : '')
         + (btns ? '<div class="d-flex flex-wrap gap-2 mt-2">' + btns + '\x3c/div>' : '')
         + '\x3c/div>';
@@ -945,7 +998,7 @@
       var h = '<div class="d-flex justify-content-between align-items-center mb-2"><b style="font-size:1rem">' + esc(d.leave_type_name) + '\x3c/b>'
         + '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>\x3c/div>'
         + '<div class="small text-muted mb-3">เลขที่ ' + esc(d.request_no) + (d.kind === 'change' ? ' · เปลี่ยนจาก ' + esc(d.ref_request_no) + ' (' + esc(d.ref_range) + ')' : '') + '\x3c/div>'
-        + detRow('fi-rr-calendar', 'ช่วงวันลา', rangeText(d) + ' · ' + d.total_days + ' วัน');
+        + detRow('fi-rr-calendar', 'ช่วงวันลา', rangeText(d) + ' · ' + amountText(d));
       if(d.reason) h += detRow('fi-rr-memo', 'เหตุผล', d.reason);
       if(d.contact_during_leave) h += detRow('fi-rr-phone-call', 'ผู้ติดต่อ', d.contact_during_leave);
       if(d.pending_action) h += detRow('fi-rr-hourglass', 'รอผู้อนุมัติ', 'ขอยกเลิกวันลา' + (d.pending_action.reason ? ' — ' + d.pending_action.reason : ''));
@@ -983,11 +1036,11 @@
         if(!main) return;
         var unlimited = main.cap === null;
         var pct = !unlimited && main.cap > 0 ? Math.min(100, Math.round((main.used + main.pending) / main.cap * 100)) : 0;
-        var others = b.rows.filter(function(x){ return x !== main; }).map(function(x){ return x.label + ': เหลือ ' + (x.remaining === null ? '∞' : x.remaining) + '/' + (x.cap === null ? '∞' : x.cap); }).join(' · ');
+        var others = b.rows.filter(function(x){ return x !== main; }).map(function(x){ return x.label + ': เหลือ ' + (x.remaining === null ? '∞' : fmtDays(x.remaining)) + '/' + (x.cap === null ? '∞' : x.cap); }).join(' · ');
         html += '<div class="bal-item"><div class="d-flex justify-content-between align-items-center">'
           + '<div><span class="bal-dot" style="background:' + esc(b.color) + '">\x3c/span><span style="font-size:.9rem">' + esc(b.name) + '\x3c/span>'
-          + '<div class="bal-sub">' + esc(main.label) + (main.pending ? ' · รออนุมัติ ' + main.pending + ' วัน' : '') + '\x3c/div>\x3c/div>'
-          + '<div class="text-end"><b style="font-size:1.1rem">' + (unlimited ? '–' : main.remaining) + '\x3c/b> <span style="font-size:.76rem;color:var(--muted)">/ ' + (unlimited ? 'ไม่จำกัด' : main.cap + ' วัน') + '\x3c/span>\x3c/div>\x3c/div>'
+          + '<div class="bal-sub">' + esc(main.label) + (main.pending ? ' · รออนุมัติ ' + fmtDays(main.pending) : '') + '\x3c/div>\x3c/div>'
+          + '<div class="text-end"><b style="font-size:1.1rem">' + (unlimited ? '–' : (main.remaining % 1 ? fmtDays(main.remaining) : main.remaining)) + '\x3c/b> <span style="font-size:.76rem;color:var(--muted)">/ ' + (unlimited ? 'ไม่จำกัด' : main.cap + ' วัน') + '\x3c/span>\x3c/div>\x3c/div>'
           + (!unlimited ? '<div class="bal-bar mt-1"><div class="bal-bar-fill" style="width:' + pct + '%;background:' + esc(b.color) + '">\x3c/div>\x3c/div>' : '')
           + (others ? '<div class="bal-sub mt-1">' + esc(others) + '\x3c/div>' : '')
           + (b.note ? '<div class="bal-sub mt-1" style="color:#b45309">' + esc(b.note) + '\x3c/div>' : '')
@@ -1293,7 +1346,7 @@
       var html = '<div class="card-soft mb-3" style="background:linear-gradient(135deg,var(--brand),var(--brand-700));color:#fff"><div style="font-size:.82rem;opacity:.85">ลาทั้งหมดในปี ' + (Number(year) + (LF.be?543:0)) + '\x3c/div><div style="font-size:2rem;font-weight:700;line-height:1.2">' + total + '\x3c/div><div style="font-size:.82rem;opacity:.85">วัน\x3c/div>\x3c/div>';
       r.data.forEach(function(d){
         var pct = total > 0 ? Math.round(d.days / total * 100) : 0;
-        html += '<div class="card-soft"><div class="d-flex justify-content-between align-items-center mb-2"><span style="font-size:.9rem;font-weight:500"><span class="bal-dot" style="background:' + esc(d.color) + '"></span>' + esc(d.name) + '\x3c/span><span style="font-size:.9rem;font-weight:600">' + d.days + ' วัน\x3c/span>\x3c/div>'
+        html += '<div class="card-soft"><div class="d-flex justify-content-between align-items-center mb-2"><span style="font-size:.9rem;font-weight:500"><span class="bal-dot" style="background:' + esc(d.color) + '"></span>' + esc(d.name) + '\x3c/span><span style="font-size:.9rem;font-weight:600">' + fmtDays(d.days) + '\x3c/span>\x3c/div>'
           + '<div style="background:#f1f5f9;border-radius:99px;height:8px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + esc(d.color) + ';border-radius:99px">\x3c/div>\x3c/div>'
           + '<div style="font-size:.74rem;color:var(--muted);margin-top:4px">' + d.count + ' ครั้ง · ' + pct + '%\x3c/div>\x3c/div>';
       });
