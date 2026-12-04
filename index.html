@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- TASK_02: ซูมได้ -->
   <title>วันลา</title>
   <!-- [TASK_01 ขั้น 5] เปิดการเชื่อมต่อไปเซิร์ฟเวอร์ไฟล์ภายนอกล่วงหน้า -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,18 +12,23 @@
   <link rel="preconnect" href="https://static.line-scdn.net" crossorigin>
   <link rel="preconnect" href="https://cdn-uicons.flaticon.com" crossorigin>
   <link rel="preconnect" href="https://script.google.com">
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
   <style>
+    /* TASK_02 ขั้น 1: design tokens ตาม HR/TASK_02_UI_REDESIGN.md · --brand/--accent ถูกแทนด้วย theme_brand/theme_accent จากหน้าตั้งค่า */
     :root{
-      --brand: oklch(0.46 0.12 264); --brand-700: color-mix(in oklch, var(--brand) 82%, black);
-      --accent: oklch(0.84 0.15 84); --accent-700: color-mix(in oklch, var(--accent) 78%, black);
-      --bg: oklch(0.97 0.012 265); --surface:#fff;
-      --ink: oklch(0.28 0.03 265); --muted: oklch(0.56 0.02 265); --line: oklch(0.91 0.012 265);
+      --brand:#3B3F99; --brand-700: color-mix(in oklch, var(--brand) 72%, black);
+      --accent:#F5B83D; --accent-700: color-mix(in oklch, var(--accent) 78%, black);
+      --bg:#F4F5FB; --surface:#fff;
+      --ink:#1F2440; --ink-2:#4A4F72; --muted:#5B6080; --line:#E2E4F0; --field:#D5D8E8;
+      --tint: color-mix(in oklch, var(--brand) 8%, white); --seg-bg:#EEF0F8; --dash:#B9BEDB;
+      --danger:#B42318;
+      --tabbar-h:64px;
     }
-    *{ font-family:'Prompt',sans-serif; -webkit-tap-highlight-color:transparent; }
-    body{ background:var(--bg); color:var(--ink); margin:0; padding-bottom:78px; }
+    *{ font-family:'IBM Plex Sans Thai',sans-serif; -webkit-tap-highlight-color:transparent; }
+    body{ background:var(--bg); color:var(--ink); margin:0; font-size:16px; line-height:1.5;
+          padding-bottom:calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); }   /* ปุ่มสุดท้ายไม่ถูกแถบล่างบัง */
 
     /* ── Splash / initial loading ── */
     .lf-splash{
@@ -54,18 +59,22 @@
     @keyframes pop-in{ from{ transform:scale(.55); opacity:0; } to{ transform:scale(1); opacity:1; } }
     @keyframes fade-up{ from{ transform:translateY(10px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
 
-    /* ── Header ── */
-    .lf-header{ background:var(--brand); color:#fff; padding:18px 18px 16px; display:flex; align-items:center; gap:12px; }
-    .lf-logo{ width:42px; height:42px; border-radius:12px; background:var(--accent); display:grid; place-items:center; overflow:hidden; }
-    .lf-logo i{ color:var(--brand-700); font-size:20px; } .lf-logo img{ width:100%; height:100%; object-fit:cover; }
-    .lf-header h1{ font-size:1.05rem; margin:0; font-weight:600; }
-    .lf-header small{ opacity:.85; font-size:.78rem; }
+    /* ── Header (TASK_02: ไม่มีโลโก้ · สวัสดี + ชื่อ + ปุ่มโปรไฟล์) ── */
+    .lf-header{ background:var(--brand); color:#fff; padding:16px 20px; padding-top:calc(16px + env(safe-area-inset-top)); display:flex; align-items:center; gap:12px; }
+    .lf-header .hi{ font-size:14px; opacity:.88; }
+    .lf-header .nm{ font-size:20px; font-weight:700; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .lf-avatar{ width:48px; height:48px; border-radius:50%; border:2px solid rgba(255,255,255,.5); background:var(--accent); color:var(--brand-700);
+                font-size:18px; font-weight:700; display:grid; place-items:center; flex-shrink:0; padding:0; }
+    .page-title{ font-size:24px; font-weight:700; margin:0 0 16px; color:var(--ink); }
 
     /* ── Layout ── */
     .lf-body{ padding:16px; }
-    .card-soft{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
-    .form-control,.form-select{ border-radius:12px; padding:.6rem .8rem; }
-    .form-label{ font-size:.84rem; color:var(--muted); margin-bottom:.25rem; }
+    .card-soft{ background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:18px 16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
+    /* ช่องกรอก ≥ 16px กัน iOS ซูมเองตอนแตะ */
+    .form-control,.form-select{ border-radius:14px; padding:12px 14px; min-height:52px; font-size:17px; border:1.5px solid var(--field); color:var(--ink); }
+    .form-select{ padding-right:40px; }
+    .form-control:focus,.form-select:focus{ border-color:var(--brand); box-shadow:0 0 0 3px color-mix(in oklch, var(--brand) 18%, transparent); }
+    .form-label{ font-size:15px; font-weight:600; color:var(--ink); margin-bottom:8px; }
     .day-pill{ background:oklch(0.96 0.02 264); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
     .seg{ display:flex; gap:6px; } .seg .form-check{ flex:1; }
     .bal-item{ display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); }
@@ -77,10 +86,16 @@
     .hist-card .no{ font-size:.74rem; color:var(--muted); }
 
     /* ── Tabbar ── */
-    .tabbar{ position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
-    .tabbar button{ flex:1; background:none; border:0; color:var(--muted); font-size:.72rem; padding:6px 0; display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .tabbar button i{ font-size:19px; }
-    .tabbar button.on{ color:var(--brand); }
+    /* TASK_02: 5 ปุ่ม ติดขอบล่างเสมอ · ไอคอน SVG 26px · ป้าย 13px · สูง ≥ 60px + safe area */
+    .tabbar{ position:fixed; bottom:0; left:0; right:0; z-index:1000; background:#fff; border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); }
+    .tabbar button{ flex:1; background:none; border:0; color:var(--muted); font-size:13px; font-weight:500; min-height:var(--tabbar-h); padding:8px 0 10px;
+                    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+    .tabbar button svg{ width:26px; height:26px; }
+    .tabbar button.on{ color:var(--brand); font-weight:700; }
+    /* ปุ่มแบ่งส่วน (สิทธิ์คงเหลือ / สถิติที่ใช้ไป) */
+    .seg2{ display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--seg-bg); padding:5px; border-radius:14px; margin-bottom:16px; }
+    .seg2 button{ min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--ink-2); font-size:16px; font-weight:600; }
+    .seg2 button.on{ background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(30,41,90,.12); }
 
     /* ── Button loading (CSS-only) ── */
     .btn-accent{ background:var(--accent); border:0; color:var(--brand-700); font-weight:600; border-radius:12px; padding:.7rem; transition:background .15s; }
@@ -201,13 +216,13 @@
     <div class="dots"><span></span><span></span><span></span></div>
   </div>
 
-  <div class="lf-header">
-    <div class="lf-logo"><img id="lfLogo" class="hidden"><i class="fi fi-rr-following" id="lfLogoIcon"></i></div>
-    <div style="flex:1"><h1 id="lfTitle">วันลา</h1><small id="lfSub">กำลังโหลด...</small> <small id="lfUpdating" class="hidden"></small></div>
-    <button id="btnOpenProfile" class="hidden" style="background:rgba(255,255,255,.18);border:0;border-radius:10px;width:36px;height:36px;color:#fff;display:grid;place-items:center;flex-shrink:0">
-      <i class="fi fi-rr-user-pen"></i>
-    </button>
-  </div>
+  <header class="lf-header">
+    <div style="flex:1;min-width:0">
+      <div class="hi">สวัสดี <span id="lfUpdating" class="hidden"></span></div>
+      <div class="nm" id="lfSub">กำลังโหลด...</div>
+    </div>
+    <button id="btnOpenProfile" class="lf-avatar hidden" type="button" aria-label="แก้ไขโปรไฟล์"><span id="lfAvatar"></span></button>
+  </header>
 
   <!-- โครงหน้าระหว่างโหลดครั้งแรก (TASK_01 ขั้น 3 — แทน splash เต็มจอ) -->
   <div class="lf-body hidden" id="bootSkel">
@@ -312,9 +327,23 @@
 
     <!-- สิทธิ์คงเหลือ -->
     <div class="lf-body tab-pane hidden" id="tab-balance">
-      <h6 class="mb-1">สิทธิ์วันลาคงเหลือ <small class="text-muted" id="balYear"></small></h6>
-      <div class="small text-muted mb-2" id="balMeta"></div>
-      <div class="card-soft" id="balList"></div>
+      <h1 class="page-title">วันลาของฉัน <span id="balYear" style="font-weight:600;color:var(--muted);font-size:18px"></span></h1>
+      <!-- TASK_02: รวมหน้าสถิติเข้ามาในหน้าสิทธิ์ (ลิงก์ ?tab=stats เดิมยังเปิดส่วนสถิติได้) -->
+      <div class="seg2" role="tablist">
+        <button type="button" class="on" data-bal="remain" role="tab">สิทธิ์คงเหลือ</button>
+        <button type="button" data-bal="stats" role="tab">สถิติที่ใช้ไป</button>
+      </div>
+      <div id="balPaneRemain">
+        <div class="small text-muted mb-2" id="balMeta"></div>
+        <div class="card-soft" id="balList"></div>
+      </div>
+      <div id="balPaneStats" class="hidden">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span style="font-size:17px;font-weight:700">สถิติการลา</span>
+          <select class="form-select" id="statsYear" style="width:auto" aria-label="เลือกปี"></select>
+        </div>
+        <div id="statsList"></div>
+      </div>
     </div>
 
     <!-- เบิกค่าน้ำมัน -->
@@ -354,14 +383,6 @@
       <div id="fuList"></div>
     </div>
 
-    <!-- สถิติรายบุคคล -->
-    <div class="lf-body tab-pane hidden" id="tab-stats">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="mb-0">สถิติการลา</h6>
-        <select class="form-select form-select-sm" id="statsYear" style="width:auto"></select>
-      </div>
-      <div id="statsList"></div>
-    </div>
 
     <!-- วันหยุด -->
     <div class="lf-body tab-pane hidden" id="tab-holiday">
@@ -390,12 +411,11 @@
   </div>
 
   <div class="tabbar hidden" id="tabbar">
-    <button class="on" data-tab="new"><i class="fi fi-rr-add-document"></i>ยื่นลา</button>
-    <button data-tab="history"><i class="fi fi-rr-time-past"></i>ประวัติ</button>
-    <button data-tab="balance"><i class="fi fi-rr-calendar-check"></i>สิทธิ์</button>
-    <button data-tab="holiday"><i class="fi fi-rr-calendar"></i>วันหยุด</button>
-    <button data-tab="fuel" class="hidden" id="tabFuel"><i class="fi fi-rr-gas-pump"></i>น้ำมัน</button>
-    <button data-tab="stats"><i class="fi fi-rr-chart-pie-alt"></i>สถิติ</button>
+    <button type="button" class="on" data-tab="new"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>ยื่นลา</button>
+    <button type="button" data-tab="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ประวัติ</button>
+    <button type="button" data-tab="balance"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>สิทธิ์</button>
+    <button type="button" data-tab="holiday"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>วันหยุด</button>
+    <button type="button" data-tab="fuel" class="hidden" id="tabFuel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 11h10M14 8h2l3 3v7a1.5 1.5 0 0 1-3 0v-3h-2"/></svg>น้ำมัน</button>
   </div>
 
   <!-- Bottom sheet -->
@@ -525,16 +545,19 @@
     $('#holPrev').on('click', function(){ changeHolMonth(-1); });
     $('#holNext').on('click', function(){ changeHolMonth(1); });
     $('#btnOpenProfile').on('click', openProfileSheet);
+    $('.seg2 button').on('click', function(){ balPane($(this).data('bal')); });
     $('#btnSwap').on('click', submitSwap);
     $(document).on('click', '.px-change', function(){ pxOpen($(this).closest('.px-card').data('ctx')); });   // TASK_03 ข้อ E
   });
 
   function switchTab(t){
+    var sub = null;
+    if(t === 'stats'){ t = 'balance'; sub = 'stats'; }   // TASK_02: สถิติย้ายไปอยู่ในหน้าสิทธิ์
     $('.tabbar button').removeClass('on'); $('.tabbar button[data-tab="' + t + '"]').addClass('on');
     $('.tab-pane').addClass('hidden'); $('#tab-' + t).removeClass('hidden');
+    window.scrollTo(0, 0);
     if(t === 'history') loadHistory();
-    if(t === 'balance') loadBalances();
-    if(t === 'stats') loadStats();
+    if(t === 'balance'){ loadBalances(); balPane(sub || 'remain'); }
     if(t === 'holiday') loadCalendar();
     if(t === 'fuel') loadFuel();
   }
@@ -615,11 +638,8 @@
     $('#nlDocHint').text('ยังไม่มีเอกสาร? ยื่นขออนุมัติก่อนได้ แล้วส่งตามหลังภายใน ' + LF.docDue + ' วันในเมนู "ประวัติ"');
     if(c.theme_brand){ document.documentElement.style.setProperty('--brand', c.theme_brand); }
     if(c.theme_accent){ document.documentElement.style.setProperty('--accent', c.theme_accent); }
-    if(c.app_name) $('#lfTitle, #splashTitle').text(c.app_name);
-    if(c.logo_url){
-      $('#lfLogo').attr('src', c.logo_url).removeClass('hidden'); $('#lfLogoIcon').addClass('hidden');
-      $('#splashLogo').attr('src', c.logo_url).removeClass('hidden'); $('#splashIcon').addClass('hidden');
-    }
+    if(c.app_name) $('#splashTitle').text(c.app_name);
+    if(c.logo_url){ $('#splashLogo').attr('src', c.logo_url).removeClass('hidden'); $('#splashIcon').addClass('hidden'); }   // TASK_02: โลโก้เหลือแค่หน้า splash
     var cfgId = String(c.liff_id || '').replace(/[^0-9A-Za-z_-]/g, '');
     if(cfgId && cfgId !== LIFF_ID_FALLBACK && !LF.liffWarned){
       LF.liffWarned = true;
@@ -665,7 +685,10 @@
   function setMe(e){
     LF.me = e;
     $('#tabFuel').toggleClass('hidden', !e.fuel_eligible && !LF.canProxy);
-    $('#lfSub').text(e.name + (e.department_name ? ' · ' + e.department_name : ''));
+    $('#lfSub').text(e.name);
+    // ตัวอักษรแรกของชื่อ (ตัดคำนำหน้า) ในปุ่มโปรไฟล์
+    var nm = String(e.name || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ว่าที่ร้อยตรี|ดร\.)\s*/, '');
+    $('#lfAvatar').text((nm.match(/^[เแโใไ]?./) || ['?'])[0]);   // สระหน้าตามด้วยพยัญชนะ เช่น "เซ"
   }
 
   function doLink(){
@@ -686,7 +709,7 @@
     LF.appShown = true;
     $('#viewApp, #tabbar, #btnOpenProfile').removeClass('hidden');
     var tab = new URLSearchParams(location.search).get('tab');
-    if(tab && $('#tab-' + tab).length) switchTab(tab);
+    if(tab && ($('#tab-' + tab).length || tab === 'stats')) switchTab(tab);   // ?tab=stats → หน้าสิทธิ์ ส่วนสถิติ
   }
 
   function curType(){ var id = $('#nlType').val(); return LF.types.filter(function(x){ return x.id === id; })[0]; }
@@ -1337,6 +1360,12 @@
     for(var y = nowY; y >= nowY - 3; y--) opt += '<option value="' + y + '">' + (y + 543) + '\x3c/option>';
     $('#statsYear').html(opt).on('change', loadStats);
   })();
+  /* ส่วนในหน้าสิทธิ์: remain = สิทธิ์คงเหลือ · stats = สถิติที่ใช้ไป */
+  function balPane(k){
+    $('.seg2 button').removeClass('on').attr('aria-selected', 'false'); $('.seg2 button[data-bal="' + k + '"]').addClass('on').attr('aria-selected', 'true');
+    $('#balPaneRemain').toggleClass('hidden', k !== 'remain'); $('#balPaneStats').toggleClass('hidden', k !== 'stats');
+    if(k === 'stats') loadStats();
+  }
   function loadStats(){
     var year = $('#statsYear').val() || new Date().getFullYear();
     $('#statsList').html('<div class="text-center py-4"><div class="spinner-border spinner-border-sm">\x3c/div>\x3c/div>');
