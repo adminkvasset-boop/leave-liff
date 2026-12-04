@@ -253,9 +253,7 @@
         <div class="day-pill my-2"><span class="small text-muted">จำนวนวันลา (นับเฉพาะวันทำงานของคุณ)</span><b id="nlDays">-</b></div>
         <div id="nlRules"></div>
         <label class="form-label">เหตุผล</label>
-        <textarea class="form-control mb-2" id="nlReason" rows="2"></textarea>
-        <label class="form-label">ผู้ติดต่อ/เบอร์ระหว่างลา</label>
-        <input class="form-control mb-3" id="nlContact">
+        <textarea class="form-control mb-3" id="nlReason" rows="2"></textarea>
 
         <label class="form-label mb-1">เอกสารแนบ</label>
         <div class="doc-block hidden" data-kind="medical">
@@ -683,7 +681,7 @@
   function formObj(){
     return {
       leave_type_id: $('#nlType').val(), start_date: $('#nlStart').val(), end_date: $('#nlEnd').val() || $('#nlStart').val(),
-      start_half: $('#nlHalf').val(), reason: $('#nlReason').val().trim(), contact_during_leave: $('#nlContact').val().trim(),
+      start_half: $('#nlHalf').val(), reason: $('#nlReason').val().trim(),   // TASK_03 ข้อ C: ไม่มีช่องผู้ติดต่อระหว่างลาแล้ว
       attachments: LF.docs
     };
   }
@@ -780,7 +778,7 @@
   }
 
   function resetForm(){
-    $('#nlReason, #nlContact, #nlStart, #nlEnd').val(''); $('#nlHalf').val('full');
+    $('#nlReason, #nlStart, #nlEnd').val(''); $('#nlHalf').val('full');
     $('.doc-file').val(''); $('.doc-status').html('');
     LF.docs = { yellow: [], medical: [], travel: [] };
     $('#nlDays').text('-'); $('#nlRules').html(''); LF.previewOk = false;
@@ -817,7 +815,7 @@
     switchTab('new');
     $('#nlType').val(d.leave_type_id).prop('disabled', true);
     $('#nlStart').val(''); $('#nlEnd').val(''); $('#nlHalf').val('full');
-    $('#nlReason').val(d.reason || ''); $('#nlContact').val(d.contact_during_leave || '');
+    $('#nlReason').val(d.reason || '');
     $('#nlChangeNo').text(d.request_no); $('#nlChangeOld').text(rangeText(d) + ' · ' + d.total_days + ' วัน');
     $('#nlChangeBanner').removeClass('hidden');
     $('#nlFormTitle').text('ขอเปลี่ยนวันลา');
