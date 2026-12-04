@@ -80,8 +80,36 @@
     .bal-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:8px; vertical-align:middle; }
     .bal-num b{ font-size:1.15rem; } .bal-num span{ font-size:.78rem; color:var(--muted); }
     .badge-st{ font-size:.72rem; padding:.3rem .6rem; border-radius:8px; }
-    .hist-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:10px; }
-    .hist-card .no{ font-size:.74rem; color:var(--muted); }
+    /* ── ประวัติ (TASK_02 ขั้น 3) ── */
+    .hist-card{ background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:12px; cursor:pointer; }
+    .hc-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .hc-no{ font-size:13px; color:var(--muted); flex-shrink:0; }
+    .st-pill{ display:inline-block; font-size:14px; font-weight:600; border-radius:20px; padding:5px 12px; line-height:1.3; }
+    .hc-title{ font-size:19px; font-weight:700; color:var(--ink); line-height:1.35; }
+    .hc-range{ font-size:16px; color:var(--ink-2); margin-top:2px; }
+    .hc-by{ font-size:14px; color:#8A3D00; margin-top:4px; }
+    .hc-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+    .hc-tag{ font-size:14px; border-radius:8px; padding:3px 10px; background:#DCEBFF; color:#1F4E8F; }
+    .hc-tag.warn{ background:#FFEBD9; color:#8A3D00; }
+    .hc-note{ font-size:15px; color:var(--ink-2); background:var(--seg-bg); border-radius:12px; padding:10px 12px; line-height:1.45; }
+    .hc-btns{ display:flex; gap:8px; }
+    .hc-btn{ flex:1; min-height:46px; border-radius:12px; font-size:15px; font-weight:600; border:1.5px solid var(--line); background:#fff; color:var(--ink); padding:0 8px; }
+    .hc-btn.acc{ border:0; background:var(--accent); }
+    .hc-btn.brand{ border-color:var(--brand); color:var(--brand); }
+    .hc-danger{ min-height:44px; border:0; background:none; color:var(--danger); font-size:15px; font-weight:600; }
+    .doc-alert{ display:flex; align-items:center; gap:12px; background:#FFF4DB; border:1.5px solid #F5D58A; border-radius:16px; padding:14px 16px; margin-bottom:14px; font-size:15px; color:#6B4600; line-height:1.45; }
+    .doc-alert svg{ flex-shrink:0; color:#8A5A00; }
+    .empty-box{ text-align:center; padding:36px 16px; font-size:16px; color:var(--ink-2); }
+    .empty-box .btn-main{ margin-top:16px; padding:0 28px; }
+    /* แผ่นรายละเอียด */
+    .det-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; }
+    .det-title{ font-size:20px; font-weight:700; color:var(--ink); line-height:1.35; }
+    .det-sub{ font-size:14px; color:var(--muted); margin-top:4px; }
+    .sheet-x{ width:44px; height:44px; flex-shrink:0; border:0; border-radius:50%; background:var(--seg-bg); color:var(--ink-2); display:grid; place-items:center; }
+    .det-file{ display:flex; align-items:center; gap:10px; min-height:48px; margin-top:8px; padding:0 14px; border:1.5px solid var(--line); border-radius:12px; color:var(--brand); font-size:15px; font-weight:600; text-decoration:none; }
+    .det-log{ margin-top:16px; }
+    .det-log h3{ font-size:16px; font-weight:700; margin:0 0 8px; }
+    .det-log li{ font-size:15px; color:var(--ink-2); margin-bottom:6px; line-height:1.45; }
 
     /* ── Tabbar ── */
     /* TASK_02: 5 ปุ่ม ติดขอบล่างเสมอ · ไอคอน SVG 26px · ป้าย 13px · สูง ≥ 60px + safe area */
@@ -136,8 +164,8 @@
     /* ── Filter chips ── */
     .filter-scroll{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
     .filter-scroll::-webkit-scrollbar{ display:none; }
-    .chip{ white-space:nowrap; border:1px solid var(--line); background:var(--surface); border-radius:20px; padding:5px 14px; font-size:.78rem; color:var(--muted); cursor:pointer; transition:background .15s,border-color .15s; }
-    .chip.active{ background:var(--brand); border-color:var(--brand); color:#fff; }
+    .chip{ flex-shrink:0; white-space:nowrap; min-height:44px; display:inline-flex; align-items:center; border:1.5px solid var(--line); background:#fff; border-radius:22px; padding:0 16px; font-size:15px; color:var(--ink); cursor:pointer; }
+    .chip.active{ background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600; }
 
     /* ── Balance progress bar ── */
     /* TASK_02: การ์ดสิทธิ์ต่อประเภท — เรียงเป็นชั้นจากบนลงล่าง (Balance.dc.html) */
@@ -184,15 +212,63 @@
     .sheet{ background:var(--surface); border-radius:22px 22px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; transform:translateY(100%); transition:transform .3s cubic-bezier(.32,1,.46,1); position:relative; }
     .sheet-wrap.show .sheet{ transform:translateY(0); }
     .sheet-handle{ width:36px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 16px; }
-    .det-row{ display:flex; gap:10px; margin-bottom:10px; align-items:flex-start; }
-    .det-row i{ font-size:.9rem; color:var(--muted); flex-shrink:0; width:18px; margin-top:3px; }
-    .det-lbl{ font-size:.72rem; color:var(--muted); line-height:1; margin-bottom:2px; }
-    .det-val{ font-size:.88rem; }
+    .det-row{ display:flex; gap:12px; margin-bottom:14px; align-items:flex-start; }
+    .det-row i{ font-size:18px; color:var(--muted); flex-shrink:0; width:20px; margin-top:2px; }
+    .det-lbl{ font-size:14px; color:var(--muted); line-height:1.3; margin-bottom:2px; }
+    .det-val{ font-size:16px; color:var(--ink); line-height:1.45; white-space:pre-line; }
+    /* ── TASK_02 ขั้น 2: ฟอร์มยื่นลา ── */
+    .step{ background:var(--surface); border-radius:20px; padding:20px 16px; margin-bottom:16px; display:flex; flex-direction:column; gap:14px; box-shadow:0 1px 3px rgba(30,41,90,.05); }
+    .step h2{ margin:0; font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; }
+    .step h2 .num{ width:28px; height:28px; border-radius:50%; background:var(--brand); color:#fff; font-size:15px; display:grid; place-items:center; flex-shrink:0; }
+    .step .form-label{ margin-bottom:8px; }
+    .step-note{ font-size:14px; color:var(--ink-2); line-height:1.5; }
+    .step-note:empty{ display:none; }
+    .type-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .type-card{ min-height:84px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; padding:12px 14px; border-radius:16px;
+                text-align:left; color:var(--ink); border:1.5px solid var(--field); background:#fff; }
+    .type-card .n{ font-size:16px; font-weight:600; line-height:1.3; }
+    .type-card .l{ font-size:14px; color:var(--muted); }
+    .type-card.on{ border:2.5px solid var(--brand); background:var(--tint); padding:11px 13px; }
+    .type-card:disabled{ opacity:.5; }
+    .link-btn{ background:none; border:0; color:var(--brand); font-size:16px; font-weight:600; min-height:44px; padding:0; text-align:left; }
+    .half-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; background:var(--seg-bg); padding:5px; border-radius:14px; }
+    .half-grid button{ min-height:46px; border:0; border-radius:10px; font-size:16px; background:transparent; color:var(--ink-2); }
+    .half-grid button.on{ background:var(--brand); color:#fff; font-weight:600; }
+    .half-grid button:disabled{ color:#A3A8C3; text-decoration:line-through; text-decoration-color:rgba(163,168,195,.6); }
+    .hours-box{ display:flex; flex-direction:column; gap:10px; background:#F7F8FC; border:1.5px solid var(--field); border-radius:14px; padding:14px; }
+    .hours-box.hidden{ display:none !important; }
+    .sum-box{ background:var(--tint); border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; color:var(--ink-2); }
+    .sum-box .big{ font-size:30px; font-weight:700; color:var(--brand); white-space:nowrap; line-height:1.2; }
+    .sum-box .big small{ font-size:16px; font-weight:600; }
+    .special-box{ display:flex; flex-direction:column; gap:8px; }
+    .chk{ display:flex; align-items:center; gap:10px; min-height:44px; font-size:16px; }
+    .chk input{ width:22px; height:22px; flex-shrink:0; accent-color:var(--brand); }
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+    .chips button{ min-height:44px; padding:0 16px; border-radius:22px; border:1.5px solid var(--field); background:#fff; font-size:15px; color:var(--ink); }
+    .doc-block.nl-doc{ border:0; padding:0; margin:0; }
+    .doc-pick{ display:flex; align-items:center; gap:14px; padding:16px; border:2px dashed var(--dash); border-radius:16px; background:#FAFBFF; cursor:pointer; margin:0; }
+    .doc-pick .ic{ width:52px; height:52px; flex-shrink:0; border-radius:14px; background:#E3F6EC; color:#17663F; display:grid; place-items:center; }
+    .doc-pick .t{ display:block; font-size:16px; font-weight:600; color:var(--ink); }
+    .doc-pick .s{ display:block; font-size:14px; color:var(--muted); line-height:1.45; }
+    .doc-thumbs{ display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .doc-thumbs:empty{ display:none; }
+    .doc-th{ display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:8px 10px; font-size:15px; }
+    .doc-th img,.doc-th .pdf{ width:48px; height:48px; border-radius:8px; object-fit:cover; background:var(--seg-bg); display:grid; place-items:center; font-size:13px; font-weight:700; color:var(--muted); flex-shrink:0; }
+    .doc-th .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .doc-th .rm{ min-width:44px; min-height:44px; border:0; background:none; color:var(--danger); font-size:15px; font-weight:600; }
+    .info-box{ display:flex; gap:10px; align-items:flex-start; background:#F1F3FA; border-radius:12px; padding:12px 14px; font-size:14px; color:var(--ink-2); line-height:1.5; }
+    .info-box svg{ flex-shrink:0; margin-top:1px; color:var(--brand); }
+    .btn-main{ min-height:58px; border-radius:16px; font-size:19px; font-weight:700; color:var(--ink); margin-bottom:8px; }
+    .chg-banner{ display:flex; align-items:center; gap:10px; background:#DCEBFF; border:1px solid #9CC3F5; border-radius:14px; padding:12px 14px; margin-bottom:16px; font-size:16px; color:#1F4E8F; }
+    .chg-banner.hidden{ display:none !important; }
+    .chg-banner .sub{ font-size:14px; }
+    .btn-out{ min-height:44px; padding:0 14px; border-radius:12px; border:1.5px solid currentColor; background:#fff; color:inherit; font-size:15px; font-weight:600; flex-shrink:0; }
     /* ── กฎ / คำเตือน ── */
-    .rule-box{ border-radius:12px; padding:10px 12px; font-size:.8rem; margin-bottom:10px; }
-    .rule-box ul{ margin:0; padding-left:18px; }
-    .rule-err{ background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; }
-    .rule-warn{ background:#fff7ed; border:1px solid #fed7aa; color:#c2410c; }
+    .rule-box{ border-radius:12px; padding:12px 14px; font-size:15px; line-height:1.5; margin-bottom:10px; }
+    .rule-box ul{ margin:4px 0 0; padding-left:20px; }
+    .rule-err{ background:#FDE8E8; border:1px solid #F3B4B4; color:#A12525; }
+    .rule-warn{ background:#FFF4DB; border:1px solid #F5D58A; color:#6B4600; }
+    #nlRules:empty{ display:none; }
     /* TASK_03 ข้อ E: การ์ด "ยื่นให้" (เฉพาะผู้อนุมัติ) */
     .px-card{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:10px; }
     .px-card.proxy{ border-color:#f97316; background:#fff7ed; }
@@ -260,77 +336,106 @@
   <div class="hidden" id="viewApp">
     <!-- ยื่นลา -->
     <div class="lf-body tab-pane" id="tab-new">
+      <!-- TASK_02 ขั้น 2: ฟอร์มยื่นลา 4 ขั้น (Main.dc.html) · ช่องเดิม #nlType/#nlHalf ยังเป็นตัวเก็บค่า (ซ่อนไว้) ให้ logic เดิมทำงานต่อ -->
+      <h1 class="page-title" id="nlFormTitle">ยื่นใบลา</h1>
       <div class="px-card hidden" data-ctx="leave"><div><div class="px-lbl">ยื่นให้</div><div class="px-name">ตัวเอง</div></div><button class="mini-btn brand px-change" type="button" style="min-height:44px">เปลี่ยน</button></div>
       <div class="px-note">กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า "บันทึกแทนโดย <span class="px-me"></span>" และแจ้งพนักงานทาง LINE</div>
-      <div class="card-soft">
-        <h6 class="mb-3" id="nlFormTitle">ยื่นใบลา</h6>
-        <div class="hidden mb-3" id="nlChangeBanner"
-             style="background:#e0f2fe;border:1px solid #7dd3fc;border-radius:10px;padding:8px 12px;font-size:.8rem;color:#0369a1">
-          <div class="d-flex justify-content-between align-items-center gap-2">
-            <span><i class="fi fi-rr-calendar-swap me-1"></i>ขอเปลี่ยนวันของ <b id="nlChangeNo"></b><br><small>เดิม: <span id="nlChangeOld"></span></small></span>
-            <button class="btn btn-sm" id="btnCancelChange" style="border:1px solid #0369a1;color:#0369a1;border-radius:8px;font-size:.72rem;padding:2px 8px">ยกเลิก</button>
-          </div>
-        </div>
-        <label class="form-label">ประเภทการลา</label>
-        <select class="form-select mb-1" id="nlType"></select>
-        <small class="text-muted" id="nlRemain"></small>
-        <div class="row g-2 mt-1">
-          <div class="col-6"><label class="form-label">วันที่เริ่ม</label><input type="date" class="form-control" id="nlStart"></div>
-          <div class="col-6"><label class="form-label">วันที่สิ้นสุด</label><input type="date" class="form-control" id="nlEnd"></div>
-        </div>
-        <label class="form-label mt-2">ช่วงเวลา</label>
-        <select class="form-select" id="nlHalf">
-          <option value="full">เต็มวัน</option>
-          <option value="morning">ครึ่งวันเช้า</option>
-          <option value="afternoon">ครึ่งวันบ่าย</option>
-          <option value="hours">ระบุชั่วโมง</option>
-        </select>
-        <!-- TASK_03 ข้อ B: ลาเป็นชั่วโมง (ลาป่วย / ลาพักร้อน) ทีละ 1 ชม. หักพักเที่ยง 12:00–13:00 -->
-        <div class="hidden mt-2" id="nlHoursBox">
-          <div class="row g-2">
-            <div class="col-6"><label class="form-label">ตั้งแต่เวลา</label><select class="form-select" id="nlTimeFrom"></select></div>
-            <div class="col-6"><label class="form-label">ถึงเวลา</label><select class="form-select" id="nlTimeTo"></select></div>
-          </div>
-          <small class="text-muted">ลงทีละ 1 ชั่วโมง · หักพักเที่ยง 12:00–13:00 ให้อัตโนมัติ · 8 ชม. = 1 วัน</small>
-          <div class="hidden mt-2" id="nlSpecialBox">
-            <label class="d-flex align-items-center gap-2" style="min-height:44px"><input type="checkbox" class="form-check-input m-0" id="nlSpecial" style="width:22px;height:22px"> ขอเป็นกรณีพิเศษ (เวลาชนกับเพื่อนในฝ่าย)</label>
-            <textarea class="form-control hidden" id="nlSpecialReason" rows="2" placeholder="เหตุผลที่ขอเป็นกรณีพิเศษ"></textarea>
-          </div>
-        </div>
-        <div class="day-pill my-2"><span class="small text-muted">จำนวนวันลา (นับเฉพาะวันทำงานของคุณ)</span><b id="nlDays">-</b></div>
-        <div id="nlRules"></div>
-        <label class="form-label">เหตุผล</label>
-        <textarea class="form-control mb-3" id="nlReason" rows="2"></textarea>
-
-        <label class="form-label mb-1">เอกสารแนบ</label>
-        <div class="doc-block hidden" data-kind="medical">
-          <div class="ttl">ใบรับรองแพทย์</div>
-          <div class="sub">ต้องส่งเมื่อลาป่วยตั้งแต่ 2 วันทำงาน หรือลาป่วยติดวันหยุดจนหยุดรวมตั้งแต่ 2 วัน</div>
-          <input type="file" class="form-control form-control-sm mt-2 doc-file" accept="image/*,application/pdf" multiple>
-          <div class="upload-status doc-status"></div>
-        </div>
-        <div class="doc-block hidden" data-kind="travel">
-          <div class="ttl">หลักฐานการจองที่พัก/ตั๋วเดินทาง/ภูมิลำเนา</div>
-          <div class="sub">สำหรับลาพักผ่อนต่อเนื่อง 7 วัน</div>
-          <input type="file" class="form-control form-control-sm mt-2 doc-file" accept="image/*,application/pdf" multiple>
-          <div class="upload-status doc-status"></div>
-        </div>
-        <div class="small text-muted" id="nlDocHint">ยังไม่มีเอกสาร? ยื่นขออนุมัติก่อนได้ แล้วส่งตามหลังภายใน 5 วันในเมนู "ประวัติ"</div>
-        <button class="btn btn-accent w-100 mt-3" id="btnSubmitLeave">ยื่นใบลา</button>
+      <div class="hidden chg-banner" id="nlChangeBanner">
+        <div style="flex:1;min-width:0">ขอเปลี่ยนวันของ <b id="nlChangeNo"></b><div class="sub">เดิม: <span id="nlChangeOld"></span></div></div>
+        <button type="button" class="btn-out" id="btnCancelChange">ยกเลิก</button>
       </div>
+
+      <section class="step">
+        <h2><span class="num">1</span>ลาประเภทไหน?</h2>
+        <select class="hidden" id="nlType" aria-hidden="true" tabindex="-1"></select>
+        <div class="type-grid" id="nlTypeGrid" role="radiogroup" aria-label="ประเภทการลา"></div>
+        <button type="button" class="link-btn hidden" id="nlTypeMore"></button>
+        <div class="step-note" id="nlRemain"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">2</span>ลาวันไหน?</h2>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label" for="nlStart">ตั้งแต่</label><input type="date" class="form-control" id="nlStart"></div>
+          <div class="col-6"><label class="form-label" for="nlEnd">ถึง</label><input type="date" class="form-control" id="nlEnd"></div>
+        </div>
+        <div>
+          <span class="form-label d-block">ช่วงเวลา</span>
+          <select class="hidden" id="nlHalf" aria-hidden="true" tabindex="-1">
+            <option value="full">เต็มวัน</option><option value="morning">ครึ่งวันเช้า</option><option value="afternoon">ครึ่งวันบ่าย</option><option value="hours">ระบุชั่วโมง</option>
+          </select>
+          <div class="half-grid" id="nlHalfGrid" role="radiogroup" aria-label="ช่วงเวลา">
+            <button type="button" data-half="full">เต็มวัน</button><button type="button" data-half="morning">ครึ่งเช้า</button>
+            <button type="button" data-half="afternoon">ครึ่งบ่าย</button><button type="button" data-half="hours">ระบุชั่วโมง</button>
+          </div>
+        </div>
+        <!-- TASK_03 ข้อ B: ลาเป็นชั่วโมง (ลาป่วย / ลาพักร้อน) ทีละ 1 ชม. หักพักเที่ยง 12:00–13:00 -->
+        <div class="hidden hours-box" id="nlHoursBox">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label" for="nlTimeFrom">ตั้งแต่เวลา</label><select class="form-select" id="nlTimeFrom"></select></div>
+            <div class="col-6"><label class="form-label" for="nlTimeTo">ถึงเวลา</label><select class="form-select" id="nlTimeTo"></select></div>
+          </div>
+          <div class="step-note">ลาป่วย / ลาพักร้อน เป็นชั่วโมงได้ วันเดียว ลงทีละ 1 ชม. · หักพักเที่ยง 12:00–13:00 · คิด 8 ชม. = 1 วัน</div>
+        </div>
+        <div class="sum-box">
+          <div style="min-width:0"><div id="nlSumLbl">รวมวันลา (เฉพาะวันทำงาน)</div><div id="nlAfter"></div></div>
+          <div class="big" id="nlDays">-</div>
+        </div>
+        <div id="nlRules"></div>
+        <div class="hidden special-box" id="nlSpecialBox">
+          <label class="chk"><input type="checkbox" id="nlSpecial"> ขอเป็นกรณีพิเศษ (เวลาชนกับเพื่อนในฝ่าย)</label>
+          <textarea class="form-control hidden" id="nlSpecialReason" rows="2" placeholder="เหตุผลที่ขอเป็นกรณีพิเศษ"></textarea>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">3</span>รายละเอียด</h2>
+        <div><label class="form-label" for="nlReason">เหตุผล</label>
+          <textarea class="form-control" id="nlReason" rows="2" placeholder="เช่น มีไข้ ไปพบแพทย์"></textarea></div>
+        <div class="chips" id="nlReasonChips">
+          <button type="button">ไม่สบาย</button><button type="button">พบแพทย์</button><button type="button">ธุระครอบครัว</button>
+        </div>
+      </section>
+
+      <section class="step hidden" id="nlDocStep">
+        <h2><span class="num">4</span>แนบเอกสาร</h2>
+        <div class="doc-block nl-doc hidden" data-kind="medical">
+          <label class="doc-pick">
+            <span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>
+            <span><span class="t">ใบรับรองแพทย์</span><span class="s">ต้องแนบ เพราะลาป่วยตั้งแต่ 2 วันทำงาน (รวมวันหยุดที่ติดกัน)</span></span>
+            <input type="file" class="doc-file" accept="image/*,application/pdf" multiple hidden>
+          </label>
+          <div class="upload-status doc-status"></div>
+          <div class="doc-thumbs"></div>
+        </div>
+        <div class="doc-block nl-doc hidden" data-kind="travel">
+          <label class="doc-pick">
+            <span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>
+            <span><span class="t">หลักฐานการเดินทาง</span><span class="s">ต้องแนบ เพราะลาพักผ่อนต่อเนื่อง 7 วัน (จองที่พัก / ตั๋ว / ภูมิลำเนา)</span></span>
+            <input type="file" class="doc-file" accept="image/*,application/pdf" multiple hidden>
+          </label>
+          <div class="upload-status doc-status"></div>
+          <div class="doc-thumbs"></div>
+        </div>
+        <div class="info-box"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="nlDocHint"></span></div>
+      </section>
+
+      <button type="button" class="btn btn-accent btn-main w-100" id="btnSubmitLeave">ยื่นใบลา</button>
     </div>
 
     <!-- ประวัติ -->
     <div class="lf-body tab-pane hidden" id="tab-history">
-      <div class="filter-scroll" id="histFilter">
-        <span class="chip active" data-st="">ทั้งหมด</span>
-        <span class="chip" data-st="SUBMITTED">รออนุมัติ</span>
-        <span class="chip" data-st="APPROVED">อนุมัติ</span>
-        <span class="chip" data-st="DOC">เอกสารค้าง</span>
-        <span class="chip" data-st="REJECTED">ไม่อนุมัติ</span>
-        <span class="chip" data-st="CANCELLED">ยกเลิก</span>
-        <span class="chip" data-st="CHANGED">เปลี่ยนวันแล้ว</span>
+      <h1 class="page-title">ประวัติการลา</h1>
+      <div class="filter-scroll" id="histFilter" role="tablist" aria-label="กรองตามสถานะ">
+        <button type="button" class="chip active" data-st="">ทั้งหมด</button>
+        <button type="button" class="chip" data-st="SUBMITTED">รออนุมัติ</button>
+        <button type="button" class="chip" data-st="APPROVED">อนุมัติ</button>
+        <button type="button" class="chip" data-st="DOC">เอกสารค้าง</button>
+        <button type="button" class="chip" data-st="REJECTED">ไม่อนุมัติ</button>
+        <button type="button" class="chip" data-st="CANCELLED">ยกเลิก</button>
+        <button type="button" class="chip" data-st="CHANGED">เปลี่ยนวันแล้ว</button>
       </div>
+      <div id="histDocAlert"></div>
       <div id="histList"></div>
     </div>
 
@@ -538,7 +643,33 @@
     $('#btnLink').on('click', doLink);
     $('#btnSubmitLeave').on('click', submitLeave);
     $('#nlType').on('change', function(){ onTypeChange(); preview(); });
-    $('#nlStart').on('change', function(){ if(!$('#nlEnd').val() || $('#nlEnd').val() < $('#nlStart').val()) $('#nlEnd').val($('#nlStart').val()); syncHalf(); preview(); });
+    $('#nlStart').on('change', function(){
+      // ครึ่งวัน/รายชั่วโมงเป็นใบวันเดียว → วันที่สิ้นสุดตามวันที่เริ่ม
+      if(!$('#nlEnd').val() || $('#nlEnd').val() < $('#nlStart').val() || document.getElementById('nlHalf').value !== 'full') $('#nlEnd').val($('#nlStart').val());
+      syncHalf(); preview();
+    });
+    // TASK_02 ขั้น 2: การ์ดประเภทลา / ปุ่มช่วงเวลา / chip เหตุผล / เอาไฟล์ออก
+    $('#nlTypeGrid').on('click', '.type-card', function(){
+      if(this.disabled) return;
+      $('#nlType').val($(this).data('id')); onTypeChange(); preview();
+    });
+    $('#nlTypeMore').on('click', function(){ LF.typeMore = !LF.typeMore; renderTypeGrid(); });
+    $('#nlHalfGrid').on('click', 'button', function(){
+      if(this.disabled) return;
+      var h = $(this).data('half');
+      $('#nlHalf').val(h);
+      if(h !== 'full' && $('#nlStart').val()) $('#nlEnd').val($('#nlStart').val());
+      syncHalf(); preview();
+    });
+    $('#nlReasonChips').on('click', 'button', function(){
+      var v = $('#nlReason').val().trim(), t = $(this).text();
+      $('#nlReason').val(v ? (v.indexOf(t) === -1 ? v + ' ' + t : v) : t).trigger('input');
+    });
+    $(document).on('click', '.doc-th .rm', function(){
+      var kind = $(this).closest('.nl-doc').data('kind'), id = $(this).data('id');
+      LF.docs[kind] = (LF.docs[kind] || []).filter(function(x){ return x !== id; });
+      renderDocThumbs(kind); preview();
+    });
     $('#nlEnd').on('change', function(){ syncHalf(); preview(); });
     $('#nlHalf').on('change', function(){ syncHalf(); preview(); });
     $('#nlTimeFrom, #nlTimeTo, #nlSpecialReason').on('change', preview);
@@ -644,7 +775,6 @@
   function applyConfig(c){
     if(!c) return;
     LF.be = c.buddhist_era; LF.docDue = c.doc_due_days || 5;
-    $('#nlDocHint').text('ยังไม่มีเอกสาร? ยื่นขออนุมัติก่อนได้ แล้วส่งตามหลังภายใน ' + LF.docDue + ' วันในเมนู "ประวัติ"');
     if(c.theme_brand){ document.documentElement.style.setProperty('--brand', c.theme_brand); }
     if(c.theme_accent){ document.documentElement.style.setProperty('--accent', c.theme_accent); }
     if(c.app_name) $('#splashTitle').text(c.app_name);
@@ -737,17 +867,41 @@
   }
 
   function onTypeChange(){
+    renderTypeGrid();
     var t = curType(); if(!t) return;
-    var b = LF.balances.filter(function(x){ return x.leave_type_id === t.id; })[0];
-    $('#nlRemain').text(remainText(b));
-    $('.doc-block[data-kind="medical"]').toggleClass('hidden', !t.needs_medical);
-    $('.doc-block[data-kind="travel"]').toggleClass('hidden', !t.needs_travel);
+    $('#nlRemain').text(LF.forEmp ? 'สิทธิ์ที่แสดงเป็นของ ' + LF.forEmp.name + ' (คนที่เลือกด้านบน)' : '');
     syncHalf();
+  }
+  /* สิทธิ์ของประเภทนั้น สำหรับการ์ด: "เหลือ 4 / 4 วัน" · ไม่มีเพดาน → ข้อความสั้น */
+  function typeLeft(t){
+    var b = LF.balances.filter(function(x){ return x.leave_type_id === t.id; })[0];
+    if(!b) return '';
+    var row = b.rows.filter(function(x){ return x.current; })[0] || b.rows[0];
+    if(b.note && /ติดต่อ HR|มีสิทธิ์ตั้งแต่/.test(b.note)) return 'ยังไม่มีสิทธิ์';
+    if(!row) return '';
+    if(row.cap === null) return b.unit === 'shared_annual' ? 'ใช้สิทธิ์พักร้อน' : (b.unit === 'request' ? String(row.label).replace(/^ต่อครั้ง/, 'ครั้งละ') : 'ไม่จำกัด');
+    return 'เหลือ ' + (row.remaining % 1 ? fmtDays(row.remaining) : row.remaining) + ' / ' + row.cap + ' วัน';
+  }
+  /* การ์ดประเภทลา 2 คอลัมน์ — แสดง 4 ประเภทแรก ที่เหลือกด "ดูประเภทอื่น" (ประเภทที่เลือกอยู่แสดงเสมอ) */
+  var TYPE_SHOW = 4;
+  function renderTypeGrid(){
+    var cur = $('#nlType').val(), lock = $('#nlType').prop('disabled'), h = '', hidden = 0;
+    LF.types.forEach(function(t, i){
+      var show = LF.typeMore || i < TYPE_SHOW || t.id === cur;
+      if(!show){ hidden++; return; }
+      var on = t.id === cur;
+      h += '<button type="button" class="type-card' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-id="' + esc(t.id) + '"' + (lock && !on ? ' disabled' : '') + '>'
+        + '<span class="n">' + esc(t.name) + '\x3c/span><span class="l">' + esc(typeLeft(t)) + '\x3c/span>\x3c/button>';
+    });
+    $('#nlTypeGrid').html(h);
+    var more = LF.types.length > TYPE_SHOW && !lock;
+    $('#nlTypeMore').toggleClass('hidden', !more).text(LF.typeMore ? 'ซ่อนประเภทอื่น' : 'ดูประเภทการลาอื่น (' + hidden + ')');
   }
 
   function syncHalf(){
     var t = curType();
     var single = $('#nlStart').val() && $('#nlStart').val() === $('#nlEnd').val();
+    single = single || !$('#nlEnd').val();   // ยังไม่เลือกวันที่ → เลือกช่วงเวลาไว้ก่อนได้ (เซิร์ฟเวอร์ตรวจซ้ำ)
     var okHalf = !!(single && t && t.allow_half), okHours = !!(single && t && t.allow_hours);
     var v = document.getElementById('nlHalf').value;   // อ่านก่อนปิดตัวเลือก (jQuery คืน null ถ้าตัวที่เลือกถูกปิด)
     $('#nlHalf option[value="morning"], #nlHalf option[value="afternoon"]').prop('disabled', !okHalf);
@@ -755,6 +909,14 @@
     if((v === 'morning' || v === 'afternoon') && !okHalf) $('#nlHalf').val('full');
     if(v === 'hours' && !okHours) $('#nlHalf').val('full');
     $('#nlHalf').prop('disabled', !okHalf && !okHours);
+    // ปุ่ม 2×2 ตามค่าใน #nlHalf
+    var cur = document.getElementById('nlHalf').value || 'full';
+    $('#nlHalfGrid button').each(function(){
+      var hv = $(this).data('half'), dis = (hv === 'morning' || hv === 'afternoon') ? !okHalf : (hv === 'hours' ? !okHours : false);
+      $(this).prop('disabled', dis).toggleClass('on', hv === cur).attr('aria-checked', hv === cur ? 'true' : 'false')
+        .attr('title', hv === 'hours' && t && !t.allow_hours ? 'ระบุชั่วโมงได้เฉพาะลาป่วย/ลาพักร้อน' : '');
+    });
+    $('#nlEnd').prop('disabled', cur === 'hours');   // รายชั่วโมง = วันเดียว
     syncHours();
   }
   /* ช่องเวลา: ตามเวลาทำงานของคนที่ลา (ฝ่ายขาย 09–18 · สำนักงาน 09–17) — เซิร์ฟเวอร์ตรวจซ้ำทุกครั้ง */
@@ -775,8 +937,6 @@
       $('#nlTimeFrom').html(f).data('span', key).val(hh(Math.max(a, 13 <= b - 1 ? 13 : a)));
       $('#nlTimeTo').html(o).val(hh(Math.min(b, 13 <= b - 1 ? 15 : a + 1)));
     }
-    var g = LF.forEmp ? LF.forEmp.work_group : (LF.me && LF.me.work_group);
-    $('#nlSpecialBox').toggleClass('hidden', g !== 'sales');
   }
 
   function formObj(){
@@ -794,19 +954,40 @@
     if(r.errors && r.errors.length) h += '<div class="rule-box rule-err"><b>ยื่นไม่ได้</b><ul>' + r.errors.map(function(e){ return '<li>' + esc(e) + '\x3c/li>'; }).join('') + '\x3c/ul>\x3c/div>';
     if(r.warnings && r.warnings.length) h += '<div class="rule-box rule-warn"><b>โปรดทราบ</b><ul>' + r.warnings.map(function(e){ return '<li>' + esc(e) + '\x3c/li>'; }).join('') + '\x3c/ul>\x3c/div>';
     $('#nlRules').html(h);
-    (r.required_docs || []).forEach(function(k){ $('.doc-block[data-kind="' + k + '"]').removeClass('hidden'); });
+    // ติ๊ก "ขอเป็นกรณีพิเศษ" แสดงเมื่อเซิร์ฟเวอร์บอกว่าเวลาชนเพื่อน (เซลล์รายชั่วโมง) หรือติ๊กไว้แล้ว
+    var spec = $('#nlHalf').val() === 'hours' && (((r.errors || []).join(' ').indexOf('กรณีพิเศษ') !== -1) || $('#nlSpecial').is(':checked'));
+    $('#nlSpecialBox').toggleClass('hidden', !spec);
+    // ขั้นที่ 4 แสดงเฉพาะเมื่อต้องใช้เอกสาร (ตาม required_docs จาก liffPreview)
+    if(r.required_docs){
+      var req = r.required_docs;
+      $('.nl-doc').each(function(){ var k = $(this).data('kind'); $(this).toggleClass('hidden', req.indexOf(k) === -1 && !(LF.docs[k] || []).length); });
+      $('#nlDocStep').toggleClass('hidden', !$('.nl-doc:not(.hidden)').length);
+      var lbl = req.indexOf('medical') !== -1 ? 'ใบรับรองแพทย์' : 'หลักฐานการเดินทาง';
+      $('#nlDocHint').text('ยังไม่มี' + lbl + '? ยื่นลาก่อนได้ แล้วส่งตามหลังภายใน ' + LF.docDue + ' วัน ที่เมนู "ประวัติ"');
+    }
+  }
+  /* สิทธิ์แถวที่ตรงกับวันลา (รอบครึ่งปี / ทั้งปี) — ใช้คำนวณ "เหลือหลังลา" · ปีอื่น → null */
+  function balRowFor(t, iso){
+    var b = t && LF.balances.filter(function(x){ return x.leave_type_id === t.id; })[0];
+    if(!b || !iso || Number(iso.substring(0, 4)) !== new Date().getFullYear()) return null;
+    var want = b.unit === 'half' ? (Number(iso.substring(5, 7)) <= 6 ? 'H1' : 'H2') : 'Y';
+    return b.rows.filter(function(x){ return x.period === want; })[0] || null;
   }
 
   /* ตรวจกฎกับเซิร์ฟเวอร์ทุกครั้งที่เปลี่ยนข้อมูล — เห็นปัญหาก่อนกดยื่น */
   function preview(){
     var o = formObj();
-    if(!o.leave_type_id || !o.start_date){ $('#nlDays').text('-'); $('#nlRules').html(''); LF.previewOk = false; return; }
+    if(!o.leave_type_id || !o.start_date){ $('#nlDays').text('-'); $('#nlAfter').text(''); $('#nlRules').html(''); LF.previewOk = false; return; }
     var seq = ++LF.previewSeq;
-    $('#nlDays').html('<span style="display:inline-block;width:14px;height:14px;border:2px solid var(--brand-700);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle"></span>');
+    var isH = o.start_half === 'hours';
+    $('#nlSumLbl').text(isH ? 'รวมเวลาลา' : 'รวมวันลา (เฉพาะวันทำงาน)'); $('#nlAfter').text('');
+    $('#nlDays').html('<span style="display:inline-block;width:20px;height:20px;border:2.5px solid var(--brand-700);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle"></span>');
     api('liffPreview', o, LF.changeOf ? LF.changeOf.id : null).then(function(r){
       if(seq !== LF.previewSeq) return;
       if(r.status !== 'success'){ $('#nlDays').text('-'); renderRules({ errors:[r.message] }); LF.previewOk = false; return; }
-      $('#nlDays').text(r.hours > 0 ? r.hours + ' ชม. (' + (Math.round(r.days * 1000) / 1000) + ' วัน)' : (r.days > 0 ? r.days + ' วัน' : '-'));
+      $('#nlDays').html(isH && r.hours > 0 ? r.hours + ' <small>ชม.\x3c/small>' : (r.days > 0 ? (Math.round(r.days * 1000) / 1000) + ' <small>วัน\x3c/small>' : '-'));
+      var row = !LF.changeOf && r.days > 0 ? balRowFor(curType(), o.start_date) : null;   // ขอเปลี่ยนวัน: ใบเดิมคืนสิทธิ์ก่อน จึงไม่คำนวณ
+      if(row && row.cap !== null && row.remaining - r.days >= -1e-9) $('#nlAfter').text('เหลือหลังลา ' + fmtDays(row.remaining - r.days));
       renderRules(r);
       LF.previewOk = !(r.errors && r.errors.length);
     }).catch(function(e){ if(seq === LF.previewSeq){ $('#nlDays').text('-'); renderRules({ errors:[String(e.message || e)] }); } });
@@ -874,24 +1055,45 @@
 
   function onDocFile(ev){
     var $blk = $(this).closest('.doc-block'), kind = $blk.data('kind');
-    uploadMany(ev.target.files, $blk.find('.doc-status')).then(function(ids){
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    if(!files.length) return;
+    $(this).val('');   // เลือกไฟล์เดิมซ้ำได้
+    uploadMany(files, $blk.find('.doc-status')).then(function(ids){
+      LF.docMeta = LF.docMeta || {};
+      ids.forEach(function(id, i){ var f = files[i]; LF.docMeta[id] = { name: f.name, url: /^image\//.test(f.type) && window.URL ? URL.createObjectURL(f) : '' }; });
       LF.docs[kind] = (LF.docs[kind] || []).concat(ids);
+      if($blk.hasClass('nl-doc')) renderDocThumbs(kind);
       preview();
     });
+  }
+  /* รูปย่อ + ชื่อ + ปุ่มเอาออก ของไฟล์ที่แนบแล้วในฟอร์มยื่นลา */
+  function renderDocThumbs(kind){
+    var $blk = $('.nl-doc[data-kind="' + kind + '"]');
+    $blk.find('.doc-thumbs').html((LF.docs[kind] || []).map(function(id){
+      var m = (LF.docMeta || {})[id] || { name: 'ไฟล์แนบ', url: '' };
+      return '<div class="doc-th">' + (m.url ? '<img src="' + m.url + '" alt="">' : '<span class="pdf">PDF\x3c/span>')
+        + '<span class="nm">' + esc(m.name) + '\x3c/span><button type="button" class="rm" data-id="' + esc(id) + '" aria-label="เอาไฟล์ ' + esc(m.name) + ' ออก">เอาออก\x3c/button>\x3c/div>';
+    }).join(''));
+    if(!(LF.docs[kind] || []).length) $blk.find('.doc-status').html('');
   }
 
   function resetForm(){
     $('#nlReason, #nlStart, #nlEnd, #nlSpecialReason').val(''); $('#nlHalf').val('full');
     $('#nlSpecial').prop('checked', false); $('#nlSpecialReason').addClass('hidden');
-    $('.doc-file').val(''); $('.doc-status').html('');
+    $('.doc-file').val(''); $('.doc-status').html(''); $('.doc-thumbs').html('');
     LF.docs = { yellow: [], medical: [], travel: [] };
-    $('#nlDays').text('-'); $('#nlRules').html(''); LF.previewOk = false;
+    $('.nl-doc').addClass('hidden'); $('#nlDocStep, #nlSpecialBox').addClass('hidden');
+    $('#nlDays').text('-'); $('#nlAfter').text(''); $('#nlRules').html(''); LF.previewOk = false;
     onTypeChange();
   }
 
   function submitLeave(){
     var o = formObj();
-    if(!o.leave_type_id || !o.start_date){ toast('error','กรุณาเลือกประเภทและวันที่ลา'); return; }
+    if(!o.leave_type_id || !o.start_date){   // แจ้งค้างไว้ในหน้า ไม่ใช้ toast ที่หายเอง
+      renderRules({ errors: ['กรุณาเลือก' + (!o.leave_type_id ? 'ประเภทการลาและ' : '') + 'วันที่ลา'] });
+      document.getElementById('nlRules').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if(!LF.fresh){ toast('info','กำลังอัปเดตข้อมูลล่าสุด รอสักครู่แล้วกดอีกครั้ง'); return; }   // TASK_01 ขั้น 3: ห้ามยื่นจากข้อมูลรอบก่อน
     setBtnLoading('#btnSubmitLeave', true);
     var call = LF.changeOf ? api('liffRequestChange', LF.changeOf.id, o) : api('liffSubmitLeave', o);
@@ -918,7 +1120,7 @@
     if(LF.forEmp) pxSelect(null, true);   // ขอเปลี่ยนวันทำได้เฉพาะใบของตัวเอง
     LF.changeOf = d;
     switchTab('new');
-    $('#nlType').val(d.leave_type_id).prop('disabled', true);
+    $('#nlType').val(d.leave_type_id).prop('disabled', true);   // การ์ดประเภทอื่นกดไม่ได้ในโหมดขอเปลี่ยนวัน
     $('#nlStart').val(''); $('#nlEnd').val(''); $('#nlHalf').val('full');
     $('#nlReason').val(d.reason || '');
     $('#nlChangeNo').text(d.request_no); $('#nlChangeOld').text(rangeText(d) + ' · ' + amountText(d));
@@ -944,35 +1146,66 @@
       .catch(function(){ $('#histList').html('<div class="text-center text-muted py-4">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
   }
 
+  /* สีป้ายสถานะตามสเปก TASK_02 */
+  var ST_PILL = { SUBMITTED:['#FFEBD9','#8A3D00'], APPROVED:['#E3F6EC','#17663F'], REJECTED:['#FDE8E8','#A12525'], CANCELLED:['#ECEEF4','#4A4F72'], CHANGED:['#DCEBFF','#1F4E8F'] };
+  function stPill(d){
+    var c = ST_PILL[d.status] || ST_PILL.CANCELLED, t = (ST[d.status] || [d.status])[0];
+    if(d.status === 'APPROVED') t = 'อนุมัติแล้ว';
+    if(d.doc_status === 'pending' && d.can_upload) t += ' · เอกสารค้าง';
+    return '<span class="st-pill" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(t) + '\x3c/span>';
+  }
+  function histMatch(d, f){
+    if(!f) return true;
+    if(f === 'DOC') return d.doc_status === 'pending' && (d.status === 'SUBMITTED' || d.status === 'APPROVED');
+    return d.status === f;
+  }
+  function uploadLabel(d){ return d.missing_docs.length === 1 ? 'ส่ง' + DOC_LABEL[d.missing_docs[0]] : 'ส่งเอกสาร'; }
+
   function renderHist(){
     var f = LF.histStatus;
-    var list = LF_HIST.filter(function(d){
-      if(!f) return true;
-      if(f === 'DOC') return d.doc_status === 'pending' && (d.status === 'SUBMITTED' || d.status === 'APPROVED');
-      return d.status === f;
+    // จำนวนในแต่ละ chip
+    $('#histFilter .chip').each(function(){
+      var st = $(this).data('st') || '', n = LF_HIST.filter(function(d){ return histMatch(d, st); }).length;
+      if(!$(this).data('lbl')) $(this).data('lbl', $(this).text());
+      $(this).text($(this).data('lbl') + ' ' + n);
     });
-    if(!list.length){ $('#histList').html('<div class="text-center text-muted py-4">ไม่มีรายการ\x3c/div>'); return; }
+    // แถบเตือนเอกสารค้าง
+    var due = LF_HIST.filter(function(d){ return d.can_upload && d.doc_status === 'pending'; });
+    if(due.length){
+      var dd = due.map(function(d){ return d.doc_due_date; }).filter(Boolean).sort()[0];
+      $('#histDocAlert').html('<div class="doc-alert"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>'
+        + '<div><b>มีเอกสารค้างส่ง ' + due.length + ' รายการ\x3c/b>' + (dd ? '<br>ส่งภายใน ' + fmtBE(dd) : '') + '\x3c/div>\x3c/div>');
+    } else $('#histDocAlert').html('');
+
+    if(!LF_HIST.length){
+      $('#histList').html('<div class="empty-box">ยังไม่มีใบลา<br><button type="button" class="btn btn-accent btn-main" onclick="switchTab(\'new\')">ยื่นลาใหม่\x3c/button>\x3c/div>');
+      return;
+    }
+    var list = LF_HIST.filter(function(d){ return histMatch(d, f); });
+    if(!list.length){ $('#histList').html('<div class="empty-box">ไม่มีรายการในสถานะนี้\x3c/div>'); return; }
     var html = '';
     list.forEach(function(d){
-      var st = ST[d.status] || [d.status,'#94a3b8'];
-      var tags = '';
-      if(d.kind === 'change') tags += '<span class="tag tag-kind">เปลี่ยนจาก ' + esc(d.ref_request_no) + '\x3c/span>';
-      if(d.pending_action && d.pending_action.type === 'cancel') tags += '<span class="tag tag-doc">รออนุมัติยกเลิก\x3c/span>';
-      if(d.pending_change_no) tags += '<span class="tag tag-kind">รอเปลี่ยนวัน (' + esc(d.pending_change_no) + ')\x3c/span>';
-      if(d.doc_status === 'pending' && d.can_upload) tags += '<span class="tag tag-doc">ค้าง ' + d.missing_docs.map(function(k){ return DOC_LABEL[k]; }).join(', ') + '\x3c/span>';
+      var id = esc(d.id), tags = '';
+      if(d.kind === 'change') tags += '<span class="hc-tag">เปลี่ยนจาก ' + esc(d.ref_request_no) + '\x3c/span>';
+      if(d.pending_action && d.pending_action.type === 'cancel') tags += '<span class="hc-tag warn">รออนุมัติยกเลิก\x3c/span>';
+      if(d.pending_change_no) tags += '<span class="hc-tag">รอเปลี่ยนวัน (' + esc(d.pending_change_no) + ')\x3c/span>';
+      if(d.doc_status === 'pending' && d.can_upload) tags += '<span class="hc-tag warn">ค้าง ' + d.missing_docs.map(function(k){ return DOC_LABEL[k]; }).join(', ') + (d.doc_due_date ? ' · ส่งภายใน ' + fmtBE(d.doc_due_date) : '') + '\x3c/span>';
       var btns = '';
-      if(d.can_upload) btns += '<button class="mini-btn warn" onclick="event.stopPropagation();openUpload(\'' + d.id + '\')">ส่งเอกสาร\x3c/button>';
-      if(d.can_change) btns += '<button class="mini-btn brand" onclick="event.stopPropagation();startChange(\'' + d.id + '\')">ขอเปลี่ยนวัน\x3c/button>';
-      if(d.can_cancel) btns += '<button class="mini-btn danger" onclick="event.stopPropagation();askCancel(\'' + d.id + '\')">ขอยกเลิก\x3c/button>';
-      if(d.can_withdraw) btns += '<button class="mini-btn danger" onclick="event.stopPropagation();askWithdraw(\'' + d.id + '\')">ถอนคำขอ\x3c/button>';
-      html += '<div class="hist-card" style="cursor:pointer" onclick="showDetail(\'' + d.id + '\')">'
-        + '<div class="d-flex justify-content-between align-items-start">'
-        + '<div><b>' + esc(d.leave_type_name) + '\x3c/b>' + tags + '<div class="no">' + esc(d.request_no) + '\x3c/div>\x3c/div>'
-        + '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>\x3c/div>'
-        + '<div class="small mt-1">' + rangeText(d) + ' · ' + esc(amountText(d)) + '\x3c/div>'
-        + (d.last_comment ? '<div class="small text-muted mt-1">' + esc(d.last_comment) + '\x3c/div>' : '')
-        + (btns ? '<div class="d-flex flex-wrap gap-2 mt-2">' + btns + '\x3c/div>' : '')
-        + '\x3c/div>';
+      if(d.can_upload) btns += '<button type="button" class="hc-btn acc" onclick="event.stopPropagation();openUpload(\'' + id + '\')">' + uploadLabel(d) + '\x3c/button>';
+      if(d.can_change) btns += '<button type="button" class="hc-btn brand" onclick="event.stopPropagation();startChange(\'' + id + '\')">ขอเปลี่ยนวัน\x3c/button>';
+      var danger = '';
+      if(d.can_withdraw) danger = '<button type="button" class="hc-danger" onclick="event.stopPropagation();askWithdraw(\'' + id + '\')">ถอนคำขอ\x3c/button>';
+      else if(d.can_cancel) danger = '<button type="button" class="hc-danger" onclick="event.stopPropagation();askCancel(\'' + id + '\')">ขอยกเลิกวันลา\x3c/button>';
+      html += '<article class="hist-card" onclick="showDetail(\'' + id + '\')">'
+        + '<div class="hc-top">' + stPill(d) + '<span class="hc-no">' + esc(d.request_no) + '\x3c/span>\x3c/div>'
+        + '<div><div class="hc-title">' + esc(d.leave_type_name) + ' · ' + esc(amountText(d)) + '\x3c/div>'
+        + '<div class="hc-range">' + esc(rangeText(d)) + '\x3c/div>'
+        + (d.created_by_name ? '<div class="hc-by">บันทึกแทนโดย ' + esc(d.created_by_name) + '\x3c/div>' : '') + '\x3c/div>'
+        + (tags ? '<div class="hc-tags">' + tags + '\x3c/div>' : '')
+        + (d.status === 'REJECTED' && d.last_comment ? '<div class="hc-note">เหตุผล: ' + esc(d.last_comment) + '\x3c/div>' : '')
+        + (btns ? '<div class="hc-btns">' + btns + '<button type="button" class="hc-btn" onclick="event.stopPropagation();showDetail(\'' + id + '\')">ดูรายละเอียด\x3c/button>\x3c/div>' : '')
+        + danger
+        + '\x3c/article>';
     });
     $('#histList').html(html);
   }
@@ -1000,25 +1233,30 @@
   /* ── ส่งเอกสารตามหลัง ── */
   function openUpload(id){
     var d = LF_HIST.filter(function(x){ return x.id === id; })[0]; if(!d) return;
-    var h = '<h6 class="mb-1">ส่งเอกสาร · ' + esc(d.request_no) + '\x3c/h6><div class="small text-muted mb-3">' + esc(d.leave_type_name) + ' · ' + rangeText(d) + '\x3c/div>';
+    var h = '<div class="det-head"><div><div class="det-title">' + esc(uploadLabel(d)) + '\x3c/div><div class="det-sub">' + esc(d.request_no) + ' · ' + esc(d.leave_type_name) + ' · ' + esc(rangeText(d)) + '\x3c/div>\x3c/div>' + sheetX() + '\x3c/div>';
     d.missing_docs.forEach(function(k){
-      h += '<div class="doc-block"><div class="ttl">' + DOC_LABEL[k] + '\x3c/div>'
-        + '<input type="file" class="form-control form-control-sm mt-2 up-file" data-kind="' + k + '" accept="image/*,application/pdf" multiple>'
+      h += '<div class="doc-block nl-up" style="border:0;padding:0;margin:0 0 12px"><label class="doc-pick">'
+        + '<span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>\x3c/span>'
+        + '<span><span class="t">' + DOC_LABEL[k] + '\x3c/span><span class="s">แตะเพื่อถ่ายรูปหรือเลือกไฟล์ (รูป หรือ PDF)\x3c/span>\x3c/span>'
+        + '<input type="file" class="up-file" data-kind="' + k + '" accept="image/*,application/pdf" multiple hidden>\x3c/label>'
         + '<div class="upload-status up-status-' + k + '"></div>\x3c/div>';
     });
+    if(d.doc_due_date) h += '<div class="info-box"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>ส่งภายใน ' + fmtBE(d.doc_due_date) + '\x3c/span>\x3c/div>';
     $('#sheetBody').html(h);
     $('#detailSheet').addClass('show');
     $('.up-file').on('change', function(ev){
-      var kind = $(this).data('kind');
-      uploadMany(ev.target.files, $('.up-status-' + kind)).then(function(ids){
+      var kind = $(this).data('kind'), files = ev.target.files;
+      if(!files || !files.length) return;
+      uploadMany(files, $('.up-status-' + kind)).then(function(ids){
         if(!ids.length) return;
         api('liffAttachDocs', id, kind, ids).then(function(r){
           toast(r.status === 'success' ? 'success' : 'error', r.message);
-          if(r.status === 'success' && r.doc_status === 'complete'){ closeSheet(); loadHistory(); }
+          if(r.status === 'success'){ loadHistory(); if(r.doc_status === 'complete') closeSheet(); }
         }).catch(function(e){ toast('error', String(e.message || e)); });
       });
     });
   }
+  function sheetX(){ return '<button type="button" class="sheet-x" onclick="closeSheet()" aria-label="ปิด"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>\x3c/button>'; }
 
   /* ── รายละเอียด ── */
   function showDetail(id){
@@ -1026,24 +1264,28 @@
     $('#detailSheet').addClass('show');
     api('liffGetLeaveDetail', id).then(function(r){
       if(r.status !== 'success'){ $('#sheetBody').html('<div class="text-center text-muted py-4">' + esc(r.message||'ไม่พบข้อมูล') + '\x3c/div>'); return; }
-      var d = r.data, st = ST[d.status] || [d.status,'#94a3b8'];
-      var h = '<div class="d-flex justify-content-between align-items-center mb-2"><b style="font-size:1rem">' + esc(d.leave_type_name) + '\x3c/b>'
-        + '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>\x3c/div>'
-        + '<div class="small text-muted mb-3">เลขที่ ' + esc(d.request_no) + (d.kind === 'change' ? ' · เปลี่ยนจาก ' + esc(d.ref_request_no) + ' (' + esc(d.ref_range) + ')' : '') + '\x3c/div>'
-        + detRow('fi-rr-calendar', 'ช่วงวันลา', rangeText(d) + ' · ' + amountText(d));
+      var d = r.data;
+      var h = '<div class="det-head"><div>' + stPill(d) + '<div class="det-title mt-2">' + esc(d.leave_type_name) + ' · ' + esc(amountText(d)) + '\x3c/div>'
+        + '<div class="det-sub">เลขที่ ' + esc(d.request_no) + (d.kind === 'change' ? ' · เปลี่ยนจาก ' + esc(d.ref_request_no) + (d.ref_range ? ' (' + esc(d.ref_range) + ')' : '') : '') + '\x3c/div>\x3c/div>' + sheetX() + '\x3c/div>'
+        + detRow('fi-rr-calendar', 'ช่วงวันลา', rangeText(d));
       if(d.reason) h += detRow('fi-rr-memo', 'เหตุผล', d.reason);
+      if(d.created_by_name) h += detRow('fi-rr-user', 'บันทึกแทนโดย', d.created_by_name);
       if(d.contact_during_leave) h += detRow('fi-rr-phone-call', 'ผู้ติดต่อ', d.contact_during_leave);
       if(d.pending_action) h += detRow('fi-rr-hourglass', 'รอผู้อนุมัติ', 'ขอยกเลิกวันลา' + (d.pending_action.reason ? ' — ' + d.pending_action.reason : ''));
-      if(d.warnings && d.warnings.length) h += '<div class="rule-box rule-warn mt-2"><ul>' + d.warnings.map(function(w){ return '<li>' + esc(w) + '\x3c/li>'; }).join('') + '\x3c/ul>\x3c/div>';
+      if(d.status === 'REJECTED' && d.last_comment) h += '<div class="hc-note mb-3">เหตุผลที่ไม่อนุมัติ: ' + esc(d.last_comment) + '\x3c/div>';
+      if(d.warnings && d.warnings.length) h += '<div class="rule-box rule-warn"><b>โปรดทราบ\x3c/b><ul>' + d.warnings.map(function(w){ return '<li>' + esc(w) + '\x3c/li>'; }).join('') + '\x3c/ul>\x3c/div>';
       ['yellow','medical','travel'].forEach(function(k){
         (d.attachments[k] || []).forEach(function(a, i){
-          h += '<a href="' + a.url + '" target="_blank" class="d-flex align-items-center gap-2 mt-2" style="border:1px solid var(--line);color:var(--brand);border-radius:10px;padding:7px 12px;font-size:.84rem;text-decoration:none"><i class="fi fi-rr-clip">\x3c/i>' + DOC_LABEL[k] + (i ? ' (' + (i+1) + ')' : '') + '\x3c/a>';
+          h += '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="det-file"><i class="fi fi-rr-clip">\x3c/i>' + DOC_LABEL[k] + (i ? ' (' + (i+1) + ')' : '') + '\x3c/a>';
         });
       });
-      if(d.missing_docs.length) h += '<div class="small mt-2" style="color:#c2410c">ยังค้าง: ' + d.missing_docs.map(function(k){ return DOC_LABEL[k]; }).join(', ') + (d.doc_due_date ? ' (ส่งภายใน ' + fmtBE(d.doc_due_date) + ')' : '') + '\x3c/div>';
-      if(d.approvals && d.approvals.length){
-        h += '<div class="mt-3 small"><b>ประวัติการดำเนินการ\x3c/b><ul class="mb-0 mt-1" style="padding-left:18px">';
-        d.approvals.forEach(function(a){ h += '<li>' + esc(a.action) + ' โดย ' + esc(a.by) + (a.comment ? ' — ' + esc(a.comment) : '') + '\x3c/li>'; });
+      if(d.missing_docs.length){
+        h += '<div class="rule-box rule-warn mt-3">ยังค้าง: ' + d.missing_docs.map(function(k){ return DOC_LABEL[k]; }).join(', ') + (d.doc_due_date ? ' · ส่งภายใน ' + fmtBE(d.doc_due_date) : '') + '\x3c/div>';
+        if(d.can_upload) h += '<button type="button" class="hc-btn acc w-100" onclick="openUpload(\'' + esc(d.id) + '\')">' + uploadLabel(d) + '\x3c/button>';
+      }
+      if((d.approvals && d.approvals.length) || (d.edit_history && d.edit_history.length)){
+        h += '<div class="det-log"><h3>ประวัติการดำเนินการ\x3c/h3><ul class="mb-0" style="padding-left:20px">';
+        (d.approvals || []).forEach(function(a){ h += '<li>' + esc(a.action) + ' โดย ' + esc(a.by) + (a.comment ? ' — ' + esc(a.comment) : '') + '\x3c/li>'; });
         (d.edit_history || []).forEach(function(e){ h += '<li>แก้วันที่โดย ' + esc(e.by) + ': ' + esc(e.from) + ' → ' + esc(e.to) + '\x3c/li>'; });
         h += '\x3c/ul>\x3c/div>';
       }
