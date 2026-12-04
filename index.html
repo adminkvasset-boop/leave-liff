@@ -301,8 +301,39 @@
     .tag{ display:inline-block; font-size:.68rem; border-radius:6px; padding:1px 6px; margin-left:4px; }
     .tag-doc{ background:#fff7ed; color:#c2410c; }
     .tag-kind{ background:#e0f2fe; color:#0369a1; }
-    .hol-cell.off{ background:oklch(0.95 0.02 264); color:var(--muted); }
-    .hol-cell.leave{ box-shadow:inset 0 -3px 0 #0ea5e9; }
+    /* ── วันหยุด (TASK_02 ขั้น 5) · ลำดับสี: วันนี้ > วันหยุดบริษัท > หยุดประจำสัปดาห์ > วันที่ฉันลา ── */
+    .hol-box{ background:#fff; border-radius:20px; padding:18px 14px; margin-bottom:14px; display:flex; flex-direction:column; gap:14px; }
+    .hol-nav{ margin:0; }
+    .hol-nav button{ width:48px; height:48px; border-radius:14px; border:1.5px solid var(--line); background:#fff; color:var(--ink); }
+    .hol-nav .lbl{ font-size:19px; font-weight:700; color:var(--ink); }
+    .hol-legend{ display:flex; flex-wrap:wrap; gap:8px 14px; font-size:14px; color:var(--ink-2); }
+    .hol-legend span{ display:inline-flex; align-items:center; gap:6px; }
+    .hol-legend i{ width:14px; height:14px; border-radius:4px; display:inline-block; }
+    .hol-dow{ font-size:14px; font-weight:600; color:var(--ink-2); padding:4px 0; }
+    .hol-dow.sun{ color:#A12525; }
+    .hol-cell{ aspect-ratio:auto; height:46px; border-radius:12px; font-size:16px; }
+    .hol-cell.leave{ background:#DCEBFF; color:#1F4E8F; font-weight:600; box-shadow:inset 0 0 0 1.5px #2B6CC4; }
+    .hol-cell.off{ background:#E6E8F3; color:var(--muted); box-shadow:none; font-weight:400; }
+    .hol-cell.hol{ background:#FDE8E8; color:#A12525; font-weight:700; box-shadow:inset 0 0 0 1.5px #D64545; }
+    .hol-cell.today{ background:var(--brand); color:#fff; font-weight:700; box-shadow:none; }
+    .hol-sec{ background:#fff; border-radius:20px; padding:18px 16px; margin-bottom:14px; }
+    .hol-sec h2{ font-size:17px; font-weight:700; margin:0 0 6px; }
+    .hol-item{ display:flex; align-items:center; gap:14px; padding:6px 0; }
+    .hol-item.past{ opacity:.5; }
+    .hol-item .bx{ width:56px; flex-shrink:0; text-align:center; background:#FDE8E8; color:#A12525; border-radius:12px; padding:6px 0; }
+    .hol-item .bx b{ display:block; font-size:22px; line-height:1.1; }
+    .hol-item .bx span{ font-size:13px; }
+    .hol-item .nm{ font-size:16px; font-weight:600; color:var(--ink); }
+    .hol-item .wd{ font-size:14px; color:var(--muted); }
+    .link-card{ width:100%; display:flex; align-items:center; gap:14px; background:#fff; border:0; border-radius:20px; padding:16px; min-height:72px; text-align:left; color:var(--ink); }
+    .link-card .ic{ width:48px; height:48px; border-radius:14px; background:#EEF0FF; color:var(--brand); display:grid; place-items:center; flex-shrink:0; }
+    .link-card .t{ display:block; font-size:16px; font-weight:600; }
+    .link-card .s{ display:block; font-size:14px; color:var(--muted); }
+    .link-card .chev{ transition:transform .2s; color:var(--muted); flex-shrink:0; }
+    .link-card[aria-expanded="true"] .chev{ transform:rotate(90deg); }
+    .swap-body{ background:#fff; border-radius:0 0 20px 20px; padding:0 16px 18px; margin-top:-12px; padding-top:16px; }
+    .swap-body .form-label{ font-size:15px; }
+    .swap-body .form-control{ min-height:48px; font-size:16px; }
   </style>
 </head>
 <body>
@@ -518,26 +549,40 @@
 
     <!-- วันหยุด -->
     <div class="lf-body tab-pane hidden" id="tab-holiday">
-      <div class="small text-muted mb-2" id="holMeta"></div>
-      <div class="hol-nav">
-        <button id="holPrev"><i class="fi fi-rr-angle-left"></i></button>
-        <h6 class="mb-0" id="holMonthLabel"></h6>
-        <button id="holNext"><i class="fi fi-rr-angle-right"></i></button>
-      </div>
-      <div class="hol-grid" id="holGrid"></div>
-      <div id="holList" class="mt-3"></div>
-
-      <div class="card-soft mt-3 hidden" id="swapBox">
-        <h6 class="mb-1">ขอสลับวันหยุดประจำสัปดาห์</h6>
-        <div class="small text-muted mb-2">สำหรับพนักงานขาย — ต้องได้รับอนุมัติก่อน และแจ้งกลุ่ม HR อัตโนมัติ</div>
-        <div class="row g-2">
-          <div class="col-6"><label class="form-label">วันหยุดเดิม</label><input type="date" class="form-control" id="swFrom"></div>
-          <div class="col-6"><label class="form-label">หยุดแทนวันที่</label><input type="date" class="form-control" id="swTo"></div>
+      <h1 class="page-title" style="margin-bottom:8px">วันหยุด</h1>
+      <div class="mb-3" style="font-size:14px;color:var(--muted)" id="holMeta"></div>
+      <section class="hol-box">
+        <div class="hol-nav">
+          <button type="button" id="holPrev" aria-label="เดือนก่อน"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <div class="lbl" id="holMonthLabel" aria-live="polite"></div>
+          <button type="button" id="holNext" aria-label="เดือนถัดไป"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
-        <label class="form-label mt-2">เหตุผล</label>
-        <input class="form-control mb-2" id="swReason">
-        <button class="btn btn-accent w-100" id="btnSwap">ส่งคำขอสลับวันหยุด</button>
-        <div id="swapList" class="mt-3"></div>
+        <div class="hol-legend">
+          <span><i style="background:#FDE8E8;border:1.5px solid #D64545"></i>วันหยุดบริษัท</span>
+          <span><i style="background:#E6E8F3"></i>หยุดประจำสัปดาห์</span>
+          <span><i style="background:#DCEBFF;border:1.5px solid #2B6CC4"></i>วันที่ฉันลา</span>
+        </div>
+        <div class="hol-grid" id="holGrid"></div>
+      </section>
+      <section class="hol-sec" id="holList"></section>
+
+      <div class="hidden" id="swapBox">
+        <button type="button" class="link-card" id="swapToggle" aria-expanded="false" aria-controls="swapBody">
+          <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>
+          <span style="flex:1"><span class="t">ขอสลับวันหยุดประจำสัปดาห์</span><span class="s" id="swapSub">สำหรับฝ่ายขาย · ต้องได้รับอนุมัติก่อน</span></span>
+          <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <div class="swap-body hidden" id="swapBody">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label" for="swFrom">วันหยุดเดิม</label><input type="date" class="form-control" id="swFrom"></div>
+            <div class="col-6"><label class="form-label" for="swTo">หยุดแทนวันที่</label><input type="date" class="form-control" id="swTo"></div>
+          </div>
+          <label class="form-label mt-3" for="swReason">เหตุผล</label>
+          <input class="form-control mb-3" id="swReason">
+          <button type="button" class="btn btn-accent btn-main w-100" id="btnSwap">ส่งคำขอสลับวันหยุด</button>
+          <div style="font-size:14px;color:var(--muted);text-align:center">ส่งแล้วแจ้งกลุ่ม HR อัตโนมัติ</div>
+          <div id="swapList" class="mt-3"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -705,6 +750,7 @@
     $('#btnOpenProfile').on('click', openProfileSheet);
     $('.seg2 button').on('click', function(){ balPane($(this).data('bal')); });
     $('#btnSwap').on('click', submitSwap);
+    $('#swapToggle').on('click', function(){ var open = $(this).attr('aria-expanded') !== 'true'; $(this).attr('aria-expanded', open ? 'true' : 'false'); $('#swapBody').toggleClass('hidden', !open); });
     $(document).on('click', '.px-change', function(){ pxOpen($(this).closest('.px-card').data('ctx')); });   // TASK_03 ข้อ E
   });
 
@@ -1370,30 +1416,35 @@
     if(LF.me && LF.me.work_group === 'sales'){ $('#swapBox').removeClass('hidden'); loadSwaps(); }
   }
 
+  var TH_DOW_FULL = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
   function renderCalendar(){
     $('#holMonthLabel').text(TH_M[HOL.month - 1] + ' ' + (HOL.year + (LF.be ? 543 : 0)));
     var byDate = {}; HOL.days.forEach(function(h){ byDate[h.date] = h; });
     var leaveDates = {};
-    HOL.leaves.forEach(function(l){ var c = new Date(l.start_date + 'T00:00:00'), e = new Date(l.end_date + 'T00:00:00'); while(c <= e){ leaveDates[c.getFullYear() + '-' + ('0'+(c.getMonth()+1)).slice(-2) + '-' + ('0'+c.getDate()).slice(-2)] = l; c.setDate(c.getDate()+1); } });
+    HOL.leaves.forEach(function(l){ var c = new Date(l.start_date + 'T00:00:00'), e = new Date((l.end_date || l.start_date) + 'T00:00:00'); while(c <= e){ leaveDates[c.getFullYear() + '-' + ('0'+(c.getMonth()+1)).slice(-2) + '-' + ('0'+c.getDate()).slice(-2)] = l; c.setDate(c.getDate()+1); } });
     var firstDow = new Date(HOL.year, HOL.month - 1, 1).getDay(), lastDate = new Date(HOL.year, HOL.month, 0).getDate(), t = todayIso();
-    var html = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(d){ return '<div class="hol-dow">' + d + '\x3c/div>'; }).join('');
+    var html = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(d, i){ return '<div class="hol-dow' + (i ? '' : ' sun') + '">' + d + '\x3c/div>'; }).join('');
     for(var i = 0; i < firstDow; i++) html += '<div class="hol-cell empty">\x3c/div>';
     for(var day = 1; day <= lastDate; day++){
       var iso = HOL.year + '-' + ('0'+HOL.month).slice(-2) + '-' + ('0'+day).slice(-2);
-      var h = byDate[iso];
-      var cls = 'hol-cell' + (h ? (h.type === 'weekly' ? ' off' : ' hol') : '') + (leaveDates[iso] ? ' leave' : '') + (iso === t ? ' today' : '');
-      html += '<div class="' + cls + '">' + day + (h && h.type !== 'weekly' ? '<span class="dot"></span>' : '') + '\x3c/div>';
+      var h = byDate[iso], kind = '', say = [];
+      // ลำดับ: วันนี้ > วันหยุดบริษัท > หยุดประจำสัปดาห์ > วันที่ฉันลา (วันหยุดในช่วงลาไม่นับเป็นวันลา)
+      if(iso === t){ kind = 'today'; say.push('วันนี้'); }
+      if(h && h.type !== 'weekly'){ kind = kind || 'hol'; say.push(h.name || 'วันหยุดบริษัท'); }
+      else if(h){ kind = kind || 'off'; say.push('หยุดประจำสัปดาห์'); }
+      else if(leaveDates[iso]){ kind = kind || 'leave'; say.push('วันที่ฉันลา'); }
+      html += '<div class="hol-cell' + (kind ? ' ' + kind : '') + '"' + (say.length ? ' title="' + esc(say.join(' · ')) + '" aria-label="' + day + ' ' + esc(say.join(' · ')) + '"' : '') + '>' + day + '\x3c/div>';
     }
     $('#holGrid').html(html);
     var ym = HOL.year + '-' + ('0'+HOL.month).slice(-2);
-    var list = HOL.days.filter(function(h){ return h.type !== 'weekly' && h.date.substring(0,7) === ym; });
-    var lh = '<div class="small text-muted mb-2">■ วันหยุดนักขัตฤกษ์/บริษัท · ▢ วันหยุดประจำสัปดาห์ · เส้นฟ้า = วันลาของคุณ\x3c/div>';
+    var list = HOL.days.filter(function(h){ return h.type !== 'weekly' && h.date.substring(0,7) === ym; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    var lh = '<h2>วันหยุดใน' + TH_M[HOL.month - 1] + '\x3c/h2>';
     list.forEach(function(h){
-      var p = h.date.split('-');
-      lh += '<div class="hol-card"><div class="hol-date"><div class="d">' + Number(p[2]) + '\x3c/div><div class="m">' + TH_M_SHORT[Number(p[1])-1] + '\x3c/div>\x3c/div>'
-        + '<div style="flex:1"><div style="font-size:.9rem;font-weight:500">' + esc(h.name) + '\x3c/div>\x3c/div>\x3c/div>';
+      var p = h.date.split('-'), dw = new Date(h.date + 'T00:00:00').getDay();
+      lh += '<div class="hol-item' + (h.date < t ? ' past' : '') + '"><div class="bx"><b>' + Number(p[2]) + '\x3c/b><span>' + TH_M_SHORT[Number(p[1])-1] + '\x3c/span>\x3c/div>'
+        + '<div><div class="nm">' + esc(h.name) + '\x3c/div><div class="wd">' + TH_DOW_FULL[dw] + (h.date < t ? ' · ผ่านไปแล้ว' : '') + '\x3c/div>\x3c/div>\x3c/div>';
     });
-    $('#holList').html(lh + (list.length ? '' : '<div class="text-center text-muted py-2" style="font-size:.85rem">ไม่มีวันหยุดพิเศษในเดือนนี้\x3c/div>'));
+    $('#holList').html(lh + (list.length ? '' : '<div style="font-size:15px;color:var(--muted);padding:6px 0">ไม่มีวันหยุดพิเศษในเดือนนี้\x3c/div>'));
   }
   function changeHolMonth(delta){
     HOL.month += delta;
@@ -1402,15 +1453,18 @@
     renderCalendar();
   }
 
-  var SW_ST = { SUBMITTED:['รออนุมัติ','#f59e0b'], APPROVED:['อนุมัติ','#10b981'], REJECTED:['ไม่อนุมัติ','#ef4444'], CANCELLED:['ถอนแล้ว','#94a3b8'] };
+  var SW_ST = { SUBMITTED:['รออนุมัติ','SUBMITTED'], APPROVED:['อนุมัติแล้ว','APPROVED'], REJECTED:['ไม่อนุมัติ','REJECTED'], CANCELLED:['ถอนแล้ว','CANCELLED'] };
   function loadSwaps(){
     api('liffGetSwaps').then(function(r){
-      var h = '';
-      (r.data || []).slice(0, 10).forEach(function(s){
-        var st = SW_ST[s.status] || [s.status,'#94a3b8'];
-        h += '<div class="hist-card"><div class="d-flex justify-content-between"><b style="font-size:.85rem">' + fmtBE(s.from_date) + ' → ' + fmtBE(s.to_date) + '\x3c/b>'
-          + '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>\x3c/div><div class="no">' + esc(s.request_no) + (s.reason ? ' · ' + esc(s.reason) : '') + '\x3c/div>'
-          + (s.status === 'SUBMITTED' ? '<button class="mini-btn danger mt-2" onclick="withdrawSwap(\'' + s.id + '\')">ถอนคำขอ\x3c/button>' : '') + '\x3c/div>';
+      var data = r.data || [], pend = data.filter(function(s){ return s.status === 'SUBMITTED'; }).length;
+      $('#swapSub').text(pend ? 'มีคำขอรออนุมัติ ' + pend + ' รายการ' : 'สำหรับฝ่ายขาย · ต้องได้รับอนุมัติก่อน');
+      var h = data.length ? '<div style="font-size:16px;font-weight:700;margin-bottom:8px">คำขอของฉัน\x3c/div>' : '';
+      data.slice(0, 10).forEach(function(s){
+        var st = SW_ST[s.status] || [s.status,'CANCELLED'], c = ST_PILL[st[1]] || ST_PILL.CANCELLED;
+        h += '<div class="hist-card" style="cursor:default;gap:8px;border:1.5px solid var(--line)"><div class="hc-top"><span class="st-pill" style="background:' + c[0] + ';color:' + c[1] + '">' + st[0] + '\x3c/span><span class="hc-no">' + esc(s.request_no) + '\x3c/span>\x3c/div>'
+          + '<div class="hc-title" style="font-size:17px">' + fmtBE(s.from_date) + ' → ' + fmtBE(s.to_date) + '\x3c/div>'
+          + (s.reason ? '<div class="hc-range" style="font-size:15px">' + esc(s.reason) + '\x3c/div>' : '')
+          + (s.status === 'SUBMITTED' ? '<button type="button" class="hc-danger" onclick="withdrawSwap(\'' + esc(s.id) + '\')">ถอนคำขอ\x3c/button>' : '') + '\x3c/div>';
       });
       $('#swapList').html(h);
     }).catch(function(){});
@@ -1428,6 +1482,11 @@
     }).catch(function(e){ setBtnLoading('#btnSwap', false); alertList('warning', 'ไม่แน่ใจว่าส่งสำเร็จหรือไม่', 'ตรวจรายการด้านล่างก่อนส่งซ้ำ\n(' + (e.message || e) + ')'); });
   }
   function withdrawSwap(id){
+    Swal.fire({ title:'ถอนคำขอสลับวันหยุดนี้?', icon:'warning', showCancelButton:true, confirmButtonText:'ถอนคำขอ', cancelButtonText:'ปิด', confirmButtonColor:'#ef4444' }).then(function(res){
+      if(res.isConfirmed) _withdrawSwap(id);
+    });
+  }
+  function _withdrawSwap(id){
     api('liffWithdrawSwap', id).then(function(r){ toast(r.status === 'success' ? 'success' : 'error', r.message); loadSwaps(); });
   }
 
