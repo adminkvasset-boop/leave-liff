@@ -284,13 +284,78 @@
     .rule-warn{ background:#FFF4DB; border:1px solid #F5D58A; color:#6B4600; }
     #nlRules:empty{ display:none; }
     /* TASK_03 ข้อ E: การ์ด "ยื่นให้" (เฉพาะผู้อนุมัติ) */
-    .px-card{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:10px; }
-    .px-card.proxy{ border-color:#f97316; background:#fff7ed; }
-    .px-card .px-lbl{ font-size:.75rem; color:var(--muted); }
-    .px-card .px-name{ font-weight:600; font-size:.95rem; }
-    .px-note{ display:none; font-size:.78rem; color:#9a3412; background:#ffedd5; border-radius:10px; padding:8px 12px; margin:-4px 0 10px; }
-    .px-card.proxy + .px-note{ display:block; }
-    .px-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 6px; border-bottom:1px solid var(--line); min-height:44px; cursor:pointer; }
+    /* TASK_02 ขั้น 6: การ์ด "ยื่นให้" ตาม Proxy.dc.html */
+    .px-card{ background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:16px; margin-bottom:16px; display:flex; flex-direction:column; gap:12px; }
+    .px-card.hidden{ display:none !important; }
+    .px-card.proxy{ border:2px solid #F5B83D; }
+    .px-lbl{ font-size:14px; font-weight:600; color:var(--ink-2); }
+    .px-who{ display:flex; align-items:center; gap:12px; }
+    .px-av{ width:44px; height:44px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; font-size:17px; font-weight:700; background:var(--accent); color:var(--brand-700); }
+    .px-card.proxy .px-av{ background:#E6E8F3; color:var(--brand); }
+    .px-txt{ flex:1; min-width:0; }
+    .px-name{ font-size:17px; font-weight:700; color:var(--ink); }
+    .px-dept{ font-size:14px; color:var(--muted); }
+    .px-change{ min-height:44px; padding:0 16px; border-radius:12px; border:1.5px solid var(--brand); background:#fff; color:var(--brand); font-size:15px; font-weight:600; flex-shrink:0; }
+    .px-note{ display:none; gap:10px; align-items:flex-start; background:#FFF4DB; border-radius:12px; padding:10px 12px; font-size:14px; color:#6B4600; line-height:1.5; }
+    .px-note svg{ flex-shrink:0; margin-top:1px; color:#8A5A00; }
+    .px-card.proxy .px-note{ display:flex; }
+    .px-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .px-head h2{ margin:0; font-size:19px; font-weight:700; }
+    .px-search{ display:flex; align-items:center; gap:10px; min-height:48px; border:1.5px solid var(--line); border-radius:14px; padding:0 14px; margin-bottom:8px; color:var(--muted); }
+    .px-search input{ flex:1; border:0; outline:0; font-size:16px; color:var(--ink); background:transparent; min-width:0; }
+    .px-row{ width:100%; display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 4px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; cursor:pointer; }
+    .px-row .px-av{ background:#E6E8F3; color:var(--brand); }
+    .px-row.me .px-av{ background:var(--accent); color:var(--brand-700); }
+    .px-row .nm{ display:block; font-size:16px; font-weight:600; color:var(--ink); }
+    .px-row .dp{ display:block; font-size:14px; color:var(--muted); }
+    .px-row .on{ font-size:13px; font-weight:600; color:#fff; background:var(--brand); border-radius:20px; padding:3px 10px; flex-shrink:0; }
+    /* ── เบิกน้ำมัน (TASK_02 ขั้น 6) ── */
+    .fu-sum{ background:var(--brand); color:#fff; border-radius:20px; padding:18px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:12px; }
+    .fu-sum .row1{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .fu-chip{ font-size:13px; font-weight:600; background:var(--accent); color:var(--ink); border-radius:20px; padding:4px 10px; }
+    .fu-chip:empty{ display:none; }
+    .fu-sum select{ width:auto; min-height:44px; font-size:16px; font-weight:600; color:#fff; background-color:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.35); border-radius:12px;
+      background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+    .fu-sum select option{ color:var(--ink); }
+    .fu-nums{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .fu-nums .l{ font-size:13px; opacity:.85; }
+    .fu-nums .v{ font-size:24px; font-weight:700; line-height:1.25; white-space:nowrap; }
+    .fu-nums .v span{ font-size:14px; font-weight:600; }
+    .fu-msg{ font-size:14px; background:rgba(255,255,255,.14); border-radius:12px; padding:8px 12px; line-height:1.45; }
+    .fu-msg:empty{ display:none; }
+    .fu-card{ background:#fff; border-radius:20px; padding:20px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:14px; }
+    .fu-card h2{ margin:0; font-size:17px; font-weight:700; }
+    .fu-card .form-label{ font-size:15px; margin-bottom:4px; }
+    .fu-card .form-control{ min-height:48px; font-size:16px; }
+    .fu-calc{ background:#EEF0FF; border-radius:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .fu-calc .k{ font-size:15px; color:var(--ink-2); }
+    .fu-calc .b{ font-size:24px; font-weight:700; color:var(--brand); white-space:nowrap; }
+    .fu-shots{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .fu-shot{ min-height:110px; margin:0; border:2px dashed var(--dash); border-radius:16px; background:#FAFBFF; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--brand); cursor:pointer; text-align:center; padding:8px; overflow:hidden; position:relative; }
+    .fu-shot .t{ font-size:15px; font-weight:600; color:var(--ink); }
+    .fu-shot img{ width:100%; height:84px; object-fit:cover; border-radius:10px; }
+    .fu-shot.has{ border-style:solid; border-color:#9ED9B8; background:#F2FBF6; }
+    .fu-shot .upload-status{ font-size:13px; margin:0; justify-content:center; }
+    .btn-brand{ min-height:54px; border:0; border-radius:16px; background:var(--brand); color:#fff; font-size:17px; font-weight:700; width:100%; }
+    .btn-brand:disabled{ opacity:.6; }
+    .fu-edit-row{ display:flex; gap:10px; }
+    .fu-edit-row .hc-btn{ min-height:48px; }
+    .fu-del{ min-height:44px; border:0; background:none; color:var(--danger); font-size:15px; font-weight:600; }
+    .fu-list{ background:#fff; border-radius:20px; padding:18px 16px 8px; margin-bottom:14px; }
+    .fu-list h2{ margin:0 0 4px; font-size:17px; font-weight:700; }
+    .trip{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .trip:last-child{ border-bottom:0; }
+    .trip .tx{ flex:1; min-width:0; }
+    .trip .a{ font-size:16px; font-weight:600; color:var(--ink); }
+    .trip .b{ font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
+    .trip .b a{ color:var(--brand); }
+    .trip .amt{ font-size:17px; font-weight:700; color:var(--ink); white-space:nowrap; }
+    .trip .ed{ width:44px; height:44px; flex-shrink:0; border-radius:12px; border:1.5px solid var(--line); background:#fff; color:var(--brand); display:grid; place-items:center; }
+    .trip.editing{ background:#FFF9EC; margin:0 -8px; padding-left:8px; padding-right:8px; border-radius:12px; }
+    .fu-actions{ display:flex; gap:10px; margin-bottom:8px; }
+    .fu-actions .go{ flex:2; min-height:56px; border:0; border-radius:16px; background:var(--accent); color:var(--ink); font-size:17px; font-weight:700; }
+    .fu-actions .pdf{ flex:1; min-height:56px; border-radius:16px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:15px; font-weight:600; }
+    .fu-actions button:disabled{ opacity:.5; }
     .doc-block{ border:1px dashed var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
     .doc-block .ttl{ font-size:.84rem; font-weight:500; }
     .doc-block .sub{ font-size:.72rem; color:var(--muted); }
@@ -383,8 +448,11 @@
     <div class="lf-body tab-pane" id="tab-new">
       <!-- TASK_02 ขั้น 2: ฟอร์มยื่นลา 4 ขั้น (Main.dc.html) · ช่องเดิม #nlType/#nlHalf ยังเป็นตัวเก็บค่า (ซ่อนไว้) ให้ logic เดิมทำงานต่อ -->
       <h1 class="page-title" id="nlFormTitle">ยื่นใบลา</h1>
-      <div class="px-card hidden" data-ctx="leave"><div><div class="px-lbl">ยื่นให้</div><div class="px-name">ตัวเอง</div></div><button class="mini-btn brand px-change" type="button" style="min-height:44px">เปลี่ยน</button></div>
-      <div class="px-note">กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า "บันทึกแทนโดย <span class="px-me"></span>" และแจ้งพนักงานทาง LINE</div>
+      <section class="px-card hidden" data-ctx="leave">
+        <div class="px-lbl">ยื่นให้</div>
+        <div class="px-who"><span class="px-av"></span><div class="px-txt"><div class="px-name">ตัวเอง</div><div class="px-dept"></div></div><button class="px-change" type="button">เปลี่ยน</button></div>
+        <div class="px-note"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า <b>"บันทึกแทนโดย <span class="px-me"></span>"</b> และแจ้งพนักงานทาง LINE</span></div>
+      </section>
       <div class="hidden chg-banner" id="nlChangeBanner">
         <div style="flex:1;min-width:0">ขอเปลี่ยนวันของ <b id="nlChangeNo"></b><div class="sub">เดิม: <span id="nlChangeOld"></span></div></div>
         <button type="button" class="btn-out" id="btnCancelChange">ยกเลิก</button>
@@ -511,39 +579,41 @@
 
     <!-- เบิกค่าน้ำมัน -->
     <div class="lf-body tab-pane hidden" id="tab-fuel">
-      <div class="px-card hidden" data-ctx="fuel"><div><div class="px-lbl">ยื่นให้</div><div class="px-name">ตัวเอง</div></div><button class="mini-btn brand px-change" type="button" style="min-height:44px">เปลี่ยน</button></div>
-      <div class="px-note">กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า "บันทึกแทนโดย <span class="px-me"></span>" และแจ้งพนักงานทาง LINE</div>
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="mb-0">เบิกค่าน้ำมัน</h6>
-        <select class="form-select form-select-sm" id="fuMonth" style="width:auto"></select>
-      </div>
-      <div class="card-soft" id="fuSummary"></div>
-      <div class="card-soft" id="fuFormCard">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <b style="font-size:.92rem" id="fuFormTitle">บันทึกเที่ยว</b>
-          <button class="mini-btn hidden" id="btnFuCancelEdit">ยกเลิกแก้ไข</button>
-        </div>
+      <h1 class="page-title">เบิกค่าน้ำมัน</h1>
+      <section class="px-card hidden" data-ctx="fuel">
+        <div class="px-lbl">ยื่นให้</div>
+        <div class="px-who"><span class="px-av"></span><div class="px-txt"><div class="px-name">ตัวเอง</div><div class="px-dept"></div></div><button class="px-change" type="button">เปลี่ยน</button></div>
+        <div class="px-note"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า <b>"บันทึกแทนโดย <span class="px-me"></span>"</b> และแจ้งพนักงานทาง LINE</span></div>
+      </section>
+      <section class="fu-sum" aria-label="สรุปเดือน">
+        <div class="row1"><span class="fu-chip" id="fuChip"></span><select class="form-select" id="fuMonth" aria-label="เลือกเดือน"></select></div>
+        <div id="fuSummary"></div>
+      </section>
+      <div id="fuNotice"></div>
+      <section class="fu-card" id="fuFormCard">
+        <h2 id="fuFormTitle">บันทึกเที่ยวใหม่</h2>
         <input type="hidden" id="fuId">
-        <label class="form-label">วันที่</label>
-        <input type="date" class="form-control mb-2" id="fuDate">
+        <div><label class="form-label" for="fuDate">วันที่</label><input type="date" class="form-control" id="fuDate"></div>
         <div class="row g-2">
-          <div class="col-6"><label class="form-label">เลขไมล์ขาไป</label><input type="number" inputmode="numeric" class="form-control" id="fuStart"></div>
-          <div class="col-6"><label class="form-label">เลขไมล์ขากลับ</label><input type="number" inputmode="numeric" class="form-control" id="fuEnd"></div>
+          <div class="col-6"><label class="form-label" for="fuStart">เลขไมล์ขาไป</label><input type="number" inputmode="numeric" class="form-control" id="fuStart"></div>
+          <div class="col-6"><label class="form-label" for="fuEnd">เลขไมล์ขากลับ</label><input type="number" inputmode="numeric" class="form-control" id="fuEnd"></div>
         </div>
-        <div class="day-pill my-2"><span class="small text-muted" id="fuRateLbl">ระยะทาง × 6 บาท</span><b id="fuCalc">-</b></div>
-        <label class="form-label">สถานที่ติดต่อ / ใช้ในงาน</label>
-        <input class="form-control mb-2" id="fuPlace" placeholder="เช่น เดินทางไปรับลูกค้าที่ BTN2">
-        <div class="row g-2">
-          <div class="col-6"><div class="doc-block mb-0"><div class="ttl">รูปไมล์ขาไป <span class="text-danger">*</span></div>
-            <input type="file" class="form-control form-control-sm mt-2" id="fuPhotoStart" accept="image/*">
-            <div class="upload-status" id="fuPhotoStartSt"></div></div></div>
-          <div class="col-6"><div class="doc-block mb-0"><div class="ttl">รูปไมล์ขากลับ <span class="text-danger">*</span></div>
-            <input type="file" class="form-control form-control-sm mt-2" id="fuPhotoEnd" accept="image/*">
-            <div class="upload-status" id="fuPhotoEndSt"></div></div></div>
+        <div class="fu-calc" aria-live="polite"><span class="k" id="fuRateLbl">กรอกเลขไมล์ขาไปและขากลับ</span><span class="b" id="fuCalc">฿0</span></div>
+        <div><label class="form-label" for="fuPlace">ไปที่ไหน / ทำงานอะไร</label><input class="form-control" id="fuPlace" placeholder="เช่น รับลูกค้าที่ BTN2"></div>
+        <div class="fu-shots">
+          <label class="fu-shot" id="fuShotStart"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="t">ถ่ายเลขไมล์ขาไป</span><span class="upload-status" id="fuPhotoStartSt"></span>
+            <input type="file" id="fuPhotoStart" accept="image/*" capture="environment" hidden></label>
+          <label class="fu-shot" id="fuShotEnd"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="t">ถ่ายเลขไมล์ขากลับ</span><span class="upload-status" id="fuPhotoEndSt"></span>
+            <input type="file" id="fuPhotoEnd" accept="image/*" capture="environment" hidden></label>
         </div>
-        <button class="btn btn-accent w-100 mt-3" id="btnFuSave">บันทึกเที่ยว</button>
-      </div>
-      <div id="fuList"></div>
+        <button type="button" class="btn-brand" id="btnFuSave">บันทึกเที่ยวนี้</button>
+        <div class="fu-edit-row hidden" id="fuEditRow">
+          <button type="button" class="hc-btn" id="btnFuCancelEdit">ยกเลิกแก้ไข</button>
+          <button type="button" class="fu-del" id="btnFuDelete">ลบเที่ยวนี้</button>
+        </div>
+      </section>
+      <section class="fu-list"><h2>เที่ยวเดือนนี้</h2><div id="fuList"></div></section>
+      <div class="fu-actions" id="fuActions"></div>
     </div>
 
 
@@ -1165,7 +1235,7 @@
       setBtnLoading('#btnSubmitLeave', false);
       if(r.status !== 'success'){ alertList('error', 'ยื่นไม่ได้', r.message); return; }
       var extra = r.doc_status === 'pending' ? '\nอย่าลืมส่งเอกสารที่ค้างภายใน ' + LF.docDue + ' วัน (เมนู "ประวัติ")' : '';
-      alertList('success', LF.changeOf ? 'ส่งคำขอเปลี่ยนวันแล้ว' : 'ยื่นใบลาแล้ว', r.message + extra);
+      alertList('success', LF.changeOf ? 'ส่งคำขอเปลี่ยนวันแล้ว' : LF.forEmp ? 'ยื่นแทน ' + LF.forEmp.name + ' แล้ว' : 'ยื่นใบลาแล้ว', r.message + extra + (LF.forEmp ? '\nแจ้งพนักงานทาง LINE แล้ว' : ''));
       var wasChange = !!LF.changeOf;
       exitChangeMode(true);
       resetForm();
@@ -1529,27 +1599,35 @@
 
 
   /* ── TASK_03 ข้อ E: โหมด "บันทึกแทน" (ผู้อนุมัติ) ── */
+  function initialOf(name){ var nm = String(name || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ว่าที่ร้อยตรี|ดร\.)\s*/, ''); return (nm.match(/^[เแโใไ]?./) || ['?'])[0]; }
   function pxRender(){
-    var on = !!LF.forEmp;
+    var on = !!LF.forEmp, who = on ? LF.forEmp : { name: (LF.me && LF.me.name) || '', dept: (LF.me && LF.me.department_name) || '' };
     $('.px-card').toggleClass('hidden', !LF.canProxy).toggleClass('proxy', on);
-    $('.px-card .px-name').text(on ? LF.forEmp.name + (LF.forEmp.dept ? ' · ' + LF.forEmp.dept : '') : 'ตัวเอง');
+    $('.px-card .px-name').text(on ? who.name : 'ตัวเอง');
+    $('.px-card .px-dept').text(on ? (who.dept || '') : who.name + (who.dept ? ' · ' + who.dept : ''));
+    $('.px-card .px-av').text(initialOf(who.name));
     $('.px-me').text((LF.me && LF.me.name) || '');
     $('#tabFuel').toggleClass('hidden', !(LF.me && LF.me.fuel_eligible) && !LF.canProxy);
   }
   function pxOpen(ctx){
-    $('#sheetBody').html('<div class="text-center text-muted py-3">กำลังโหลดรายชื่อ...\x3c/div>');
+    $('#sheetBody').html('<div class="text-center text-muted py-3" style="font-size:16px">กำลังโหลดรายชื่อ...\x3c/div>');
     $('#detailSheet').addClass('show');
+    var row = function(id, name, dept, me){
+      var on = me ? !LF.forEmp : !!(LF.forEmp && LF.forEmp.id === id);
+      return '<button type="button" class="px-row' + (me ? ' me' : '') + '" data-id="' + esc(id) + '"' + (me ? '' : ' data-q="' + esc(name.toLowerCase()) + '"') + '>'
+        + '<span class="px-av">' + esc(initialOf(name)) + '\x3c/span><span style="flex:1;min-width:0"><span class="nm">' + esc(me ? 'ตัวเอง (' + name + ')' : name) + '\x3c/span><span class="dp">' + esc(dept || '-') + '\x3c/span>\x3c/span>'
+        + (on ? '<span class="on">เลือกอยู่\x3c/span>' : '') + '\x3c/button>';
+    };
     var go = function(list){
       var rows = list.filter(function(e){ return ctx !== 'fuel' || e.fuel_eligible; }).filter(function(e){ return !LF.me || e.id !== LF.me.id; });
-      var h = '<b style="font-size:1rem">ยื่นให้ใคร?\x3c/b><input class="form-control mt-2 mb-2" id="pxSearch" placeholder="ค้นหาชื่อ / ชื่อเล่น / ฝ่าย">'
-        + '<div class="px-row" data-id=""><div><b>ตัวเอง\x3c/b><div class="small text-muted">' + esc((LF.me && LF.me.name) || '') + '\x3c/div>\x3c/div>' + (!LF.forEmp ? '<i class="fi fi-rr-check" style="color:var(--brand)">\x3c/i>' : '') + '\x3c/div>'
-        + rows.map(function(e){
-            return '<div class="px-row" data-id="' + esc(e.id) + '" data-q="' + esc((e.name + ' ' + e.nickname + ' ' + e.dept).toLowerCase()) + '"><div><b>' + esc(e.name) + '\x3c/b>' + (e.nickname ? ' (' + esc(e.nickname) + ')' : '')
-              + '<div class="small text-muted">' + esc(e.dept || '-') + '\x3c/div>\x3c/div>' + (LF.forEmp && LF.forEmp.id === e.id ? '<i class="fi fi-rr-check" style="color:var(--brand)">\x3c/i>' : '') + '\x3c/div>';
-          }).join('')
-        + (ctx === 'fuel' ? '<div class="small text-muted mt-2">แสดงเฉพาะฝ่ายที่มีสิทธิ์เบิกค่าน้ำมัน\x3c/div>' : '');
+      var h = '<div class="px-head"><h2>ยื่นให้ใคร?\x3c/h2>' + sheetX() + '\x3c/div>'
+        + '<label class="px-search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+        + '<input id="pxSearch" placeholder="ค้นหาชื่อ ชื่อเล่น หรือฝ่าย" aria-label="ค้นหาพนักงาน">\x3c/label>'
+        + row('', (LF.me && LF.me.name) || '', (LF.me && LF.me.department_name) || '', true)
+        + rows.map(function(e){ return row(e.id, e.name + (e.nickname ? ' (' + e.nickname + ')' : ''), e.dept, false).replace('data-q="', 'data-q="' + esc((e.dept || '').toLowerCase()) + ' '); }).join('')
+        + (ctx === 'fuel' ? '<div style="font-size:14px;color:var(--muted);margin-top:10px">แสดงเฉพาะฝ่ายที่มีสิทธิ์เบิกค่าน้ำมัน\x3c/div>' : '');
       $('#sheetBody').html(h);
-      $('#pxSearch').on('input', function(){ var q = this.value.trim().toLowerCase(); $('.px-row[data-q]').each(function(){ $(this).toggle(!q || $(this).data('q').indexOf(q) !== -1); }); });
+      $('#pxSearch').on('input', function(){ var q = this.value.trim().toLowerCase(); $('.px-row[data-q]').each(function(){ $(this).toggle(!q || String($(this).data('q')).indexOf(q) !== -1); }); });
       $('.px-row').on('click', function(){
         var id = String($(this).data('id') || '');
         closeSheet();
@@ -1567,7 +1645,7 @@
     if(quiet) return;
     resetForm();
     pxReloadLeave();
-    if(!$('#tab-fuel').hasClass('hidden')){ $('#fuId').val(''); loadFuel(); }
+    if(!$('#tab-fuel').hasClass('hidden')){ resetFuForm(); loadFuel(); }
     if(emp) toast('info', 'กำลังบันทึกแทน ' + emp.name);
   }
   function pxReloadLeave(){
@@ -1586,28 +1664,34 @@
   var FU_ST = { SUBMITTED:['รออนุมัติ','#f59e0b'], APPROVED:['อนุมัติแล้ว','#10b981'], RETURNED:['ส่งกลับให้แก้','#ef4444'] };
   function loadFuel(month){
     month = month || $('#fuMonth').val() || '';
-    $('#fuSummary').html(skelRows(2)); $('#fuList').html('');
+    $('#fuSummary').html(skelRows(1)); $('#fuList').html(''); $('#fuActions, #fuNotice').html(''); $('#fuChip').text('');
     api('liffFuelGet', month).then(function(r){
-      if(!r.eligible){ $('#fuSummary').html('<div class="text-muted small">ฝ่ายของคุณไม่มีสิทธิ์เบิกค่าน้ำมัน\x3c/div>'); $('#fuFormCard').addClass('hidden'); return; }
+      if(!r.eligible){ $('#fuSummary').html('<div class="fu-msg">ฝ่ายของคุณไม่มีสิทธิ์เบิกค่าน้ำมัน\x3c/div>'); $('#fuFormCard').addClass('hidden'); return; }
       FU.data = r;
       $('#fuMonth').html(r.months.map(function(m){ return '<option value="' + m.value + '">' + esc(m.label) + '\x3c/option>'; }).join('')).val(r.month);
-      $('#fuRateLbl').text('ระยะทาง × ' + r.rate + ' บาท');
       renderFuel(r);
-    }).catch(function(e){ $('#fuSummary').html('<div class="text-danger small">' + esc(e.message || e) + '\x3c/div>'); });
+    }).catch(function(e){ $('#fuSummary').html('<div class="fu-msg">' + esc(e.message || e) + '\x3c/div>'); });
   }
+  var FU_PILL = { SUBMITTED:'#FFEBD9', APPROVED:'#E3F6EC', RETURNED:'#FDE8E8' };
   function renderFuel(r){
-    var st = r.claim ? (FU_ST[r.claim.status] || [r.claim.status,'#94a3b8']) : null;
-    var h = '<div class="d-flex justify-content-between align-items-start"><div><div class="small text-muted">' + esc(r.month_label) + '\x3c/div>'
-      + '<div style="font-size:1.5rem;font-weight:700;line-height:1.2">' + r.amount.toLocaleString() + ' บาท\x3c/div>'
-      + '<div class="small text-muted">' + r.trips.length + ' เที่ยว · ' + r.total_km + ' กม. × ' + r.rate + ' บาท\x3c/div>\x3c/div>'
-      + (st ? '<span class="badge-st" style="background:' + st[1] + '22;color:' + st[1] + '">' + st[0] + '\x3c/span>' : '<span class="badge-st" style="background:#e2e8f0;color:#475569">ยังไม่ส่ง\x3c/span>') + '\x3c/div>';
-    if(r.claim && r.claim.status === 'RETURNED' && !r.locked) h += '<div class="rule-box rule-err mt-2"><b>ต้องแก้:\x3c/b> ' + esc(r.claim.return_reason) + '<br><small>โดย ' + esc(r.claim.decided_by) + ' — แก้เที่ยวแล้วกดส่งเบิกใหม่\x3c/small>\x3c/div>';
-    if(r.locked && r.claim) h += '<div class="small mt-2" style="color:#0369a1">' + esc(r.claim.request_no) + ' · จ่ายรอบ ' + esc(r.claim.pay_month_label) + '\x3c/div>';
-    if(!r.locked && r.window_message) h += '<div class="small mt-2 ' + (r.can_submit ? 'text-success' : 'text-muted') + '">' + esc(r.window_message) + '\x3c/div>';
-    h += '<div class="d-flex gap-2 mt-3">'
-      + (!r.locked ? '<button class="btn btn-accent flex-fill" id="btnFuSubmit"' + (r.can_submit ? '' : ' disabled') + '>ส่งเบิกเดือนนี้\x3c/button>' : '')
-      + '<button class="mini-btn brand flex-fill" id="btnFuExport"' + (r.trips.length ? '' : ' disabled') + '>Export เล่มจดเลขไมล์ (PDF)\x3c/button>\x3c/div>';
-    $('#fuSummary').html(h);
+    // ป้ายมุมการ์ด: สถานะใบเบิก > บันทึกแทน > กำหนดส่ง (วันที่สุดท้ายในข้อความของเซิร์ฟเวอร์ = วันครบกำหนด)
+    var st = r.claim ? (FU_ST[r.claim.status] || [r.claim.status]) : null, chip = '';
+    if(st && (r.locked || r.claim.status === 'RETURNED')) chip = st[0];
+    else if(LF.forEmp) chip = 'บันทึกแทน · ส่งได้ทุกเมื่อ';
+    else { var ds = String(r.window_message || '').match(/\d{1,2} [^\s\d]+ \d{4}/g); if(ds) chip = 'ส่งภายใน ' + ds[ds.length - 1].replace(/ \d{4}$/, ''); }
+    $('#fuChip').text(chip).css('background', st && FU_PILL[r.claim.status] && chip === st[0] ? FU_PILL[r.claim.status] : '');
+    var msg = '';
+    if(r.locked && r.claim) msg = esc(r.claim.request_no) + (r.claim.pay_month_label ? ' · จ่ายรอบ ' + esc(r.claim.pay_month_label) : '');
+    else if(r.window_message) msg = esc(r.window_message);
+    $('#fuSummary').html((LF.forEmp && r.employee_name ? '<div style="font-size:16px;font-weight:600;margin-bottom:8px">ของ ' + esc(r.employee_name) + '\x3c/div>' : '')
+      + '<div class="fu-nums"><div><div class="l">เที่ยว\x3c/div><div class="v">' + r.trips.length + '\x3c/div>\x3c/div>'
+      + '<div><div class="l">ระยะทาง\x3c/div><div class="v">' + r.total_km.toLocaleString() + ' <span>กม.\x3c/span>\x3c/div>\x3c/div>'
+      + '<div><div class="l">ยอดเบิก\x3c/div><div class="v">฿' + r.amount.toLocaleString() + '\x3c/div>\x3c/div>\x3c/div>'
+      + (msg ? '<div class="fu-msg mt-3">' + msg + '\x3c/div>' : ''));
+    $('#fuNotice').html(r.claim && r.claim.status === 'RETURNED' && !r.locked
+      ? '<div class="rule-box rule-err"><b>ผู้อนุมัติส่งกลับให้แก้:\x3c/b> ' + esc(r.claim.return_reason) + '<br><span style="font-size:14px">โดย ' + esc(r.claim.decided_by) + ' — แก้เที่ยวแล้วกดส่งเบิกใหม่\x3c/span>\x3c/div>' : '');
+    $('#fuActions').html((!r.locked ? '<button type="button" class="go" id="btnFuSubmit"' + (r.can_submit ? '' : ' disabled') + '>ส่งเบิกเดือนนี้\x3c/button>' : '')
+      + '<button type="button" class="pdf" id="btnFuExport"' + (r.trips.length ? '' : ' disabled') + '>ดาวน์โหลด PDF\x3c/button>');
     $('#btnFuSubmit').on('click', submitFuel);
     $('#btnFuExport').on('click', exportFuel);
     $('#fuFormCard').toggleClass('hidden', !!r.locked);
@@ -1615,36 +1699,51 @@
       if(!$('#fuDate').val()) $('#fuDate').val(todayIso());
       if(!$('#fuStart').val() && r.last_odo_end) $('#fuStart').val(r.last_odo_end);
     }
+    fuCalc();
+    var PEN = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
     var lh = '';
-    if(!r.trips.length) lh = '<div class="text-center text-muted py-3 small">ยังไม่มีเที่ยวในเดือนนี้\x3c/div>';
-    r.trips.forEach(function(t){
-      lh += '<div class="hist-card"><div class="d-flex justify-content-between"><b style="font-size:.88rem">' + fmtBE(t.date) + '\x3c/b><b style="font-size:.88rem">' + t.km + ' กม. · ' + t.amount + ' บ.\x3c/b>\x3c/div>'
-        + '<div class="no">' + t.odo_start + ' → ' + t.odo_end + '\x3c/div><div class="small mt-1">' + esc(t.place) + '\x3c/div>'
-        + '<div class="d-flex flex-wrap gap-2 mt-2">'
-        + (t.photo_start ? '<a class="mini-btn" target="_blank" href="' + t.photo_start.url + '">รูปขาไป\x3c/a>' : '')
-        + (t.photo_end ? '<a class="mini-btn" target="_blank" href="' + t.photo_end.url + '">รูปขากลับ\x3c/a>' : '')
-        + (!r.locked ? '<button class="mini-btn brand" onclick="editFuel(\'' + t.id + '\')">แก้ไข\x3c/button><button class="mini-btn danger" onclick="delFuel(\'' + t.id + '\')">ลบ\x3c/button>' : '')
-        + '\x3c/div>\x3c/div>';
+    if(!r.trips.length) lh = '<div style="font-size:15px;color:var(--muted);padding:10px 0 14px">ยังไม่มีเที่ยวในเดือนนี้\x3c/div>';
+    r.trips.slice().reverse().forEach(function(t){
+      var dm = fmtBE(t.date).replace(/ \d{4}$/, '');
+      var photos = r.locked ? [t.photo_start ? '<a target="_blank" rel="noopener" href="' + esc(t.photo_start.url) + '">รูปขาไป\x3c/a>' : '', t.photo_end ? '<a target="_blank" rel="noopener" href="' + esc(t.photo_end.url) + '">รูปขากลับ\x3c/a>' : ''].filter(Boolean).join(' · ') : '';
+      lh += '<div class="trip' + ($('#fuId').val() === t.id ? ' editing' : '') + '"><div class="tx"><div class="a">' + dm + ' · ' + t.km + ' กม.\x3c/div>'
+        + '<div class="b">' + esc(t.place || '-') + '\x3c/div>'
+        + '<div class="b">ไมล์ ' + t.odo_start + ' → ' + t.odo_end + (photos ? ' · ' + photos : '') + '\x3c/div>'
+        + (t.created_by_name ? '<div class="b" style="color:#8A3D00">บันทึกแทนโดย ' + esc(t.created_by_name) + '\x3c/div>' : '') + '\x3c/div>'
+        + '<div class="amt">฿' + t.amount.toLocaleString() + '\x3c/div>'
+        + (!r.locked ? '<button type="button" class="ed" onclick="editFuel(\'' + esc(t.id) + '\')" aria-label="แก้ไขเที่ยว ' + dm + '">' + PEN + '\x3c/button>' : '')
+        + '\x3c/div>';
     });
     $('#fuList').html(lh);
   }
   function fuCalc(){
-    var s = Number($('#fuStart').val()), e = Number($('#fuEnd').val()), rate = FU.data ? FU.data.rate : 6;
-    $('#fuCalc').text(s > 0 && e > s ? (e - s) + ' กม. = ' + ((e - s) * rate) + ' บาท' : '-');
+    var s = Number($('#fuStart').val()), e = Number($('#fuEnd').val()), rate = FU.data ? FU.data.rate : 0;
+    if(s > 0 && e > s){ $('#fuRateLbl').text((e - s).toLocaleString() + ' กม. × ' + rate + ' บาท'); $('#fuCalc').text('฿' + ((e - s) * rate).toLocaleString()); }
+    else { $('#fuRateLbl').text(rate ? 'ระยะทาง × ' + rate + ' บาท' : 'กรอกเลขไมล์ขาไปและขากลับ'); $('#fuCalc').text('฿0'); }
+  }
+  /* ช่องรูปเลขไมล์: รูปย่อ (src) หรือสถานะ */
+  function fuShot(which, src, note){
+    var box = which === 'start' ? '#fuShotStart' : '#fuShotEnd';
+    $(box).toggleClass('has', !!src).find('img').remove();
+    $(box).find('svg').toggle(!src);
+    if(src) $(box).prepend('<img src="' + esc(src) + '" alt="" onerror="var b=this.parentNode;this.remove();b.querySelector(\'svg\').style.display=\'\';">');   // รูปจาก Drive โหลดไม่ได้ → กลับเป็นไอคอนกล้อง
+    $(box + ' .upload-status').html(note || '');
   }
   function fuPhoto(which){
-    var inp = which === 'start' ? '#fuPhotoStart' : '#fuPhotoEnd', st = $(inp + 'St');
+    var inp = which === 'start' ? '#fuPhotoStart' : '#fuPhotoEnd';
     var f = $(inp)[0].files[0]; if(!f) return;
-    st.html('<span class="spin-sm"></span><span>กำลังอัปโหลด...</span>');
-    uploadFile(f).then(function(id){ FU[which === 'start' ? 'photoStart' : 'photoEnd'] = id; st.html('<i class="fi fi-rr-check-circle" style="color:#10b981"></i><span>แนบแล้ว</span>'); })
-      .catch(function(e){ st.html('<span style="color:#ef4444">' + esc(e.message || e) + '</span>'); });
+    var url = window.URL ? URL.createObjectURL(f) : '';
+    fuShot(which, '', '<span class="spin-sm"></span><span>กำลังอัปโหลด...</span>');
+    uploadFile(f).then(function(id){ FU[which === 'start' ? 'photoStart' : 'photoEnd'] = id; fuShot(which, url, '<span>แตะเพื่อถ่ายใหม่</span>'); })
+      .catch(function(e){ fuShot(which, '', '<span style="color:#A12525">' + esc(e.message || e) + '</span>'); });
+    $(inp).val('');
   }
   function resetFuForm(keepDate){
-    $('#fuId').val(''); $('#fuEnd, #fuPlace').val(''); $('#fuPhotoStart, #fuPhotoEnd').val(''); $('#fuPhotoStartSt, #fuPhotoEndSt').html('');
+    $('#fuId').val(''); $('#fuEnd, #fuPlace').val(''); $('#fuPhotoStart, #fuPhotoEnd').val(''); fuShot('start', ''); fuShot('end', '');
     FU.photoStart = ''; FU.photoEnd = '';
     if(!keepDate) $('#fuDate').val(todayIso());
     $('#fuStart').val(FU.data && FU.data.last_odo_end ? FU.data.last_odo_end : '');
-    $('#fuFormTitle').text('บันทึกเที่ยว'); $('#btnFuSave').text('บันทึกเที่ยว'); $('#btnFuCancelEdit').addClass('hidden'); fuCalc();
+    $('#fuFormTitle').text('บันทึกเที่ยวใหม่'); $('#btnFuSave').text('บันทึกเที่ยวนี้'); $('#fuEditRow').addClass('hidden'); $('.trip.editing').removeClass('editing'); fuCalc();
   }
   function saveFuel(){
     var o = { id: $('#fuId').val() || '', date: $('#fuDate').val(), odo_start: Number($('#fuStart').val()), odo_end: Number($('#fuEnd').val()),
@@ -1664,15 +1763,16 @@
     var t = (FU.data.trips || []).filter(function(x){ return x.id === id; })[0]; if(!t) return;
     $('#fuId').val(t.id); $('#fuDate').val(t.date); $('#fuStart').val(t.odo_start); $('#fuEnd').val(t.odo_end); $('#fuPlace').val(t.place);
     FU.photoStart = t.photo_start ? t.photo_start.id : ''; FU.photoEnd = t.photo_end ? t.photo_end.id : '';
-    $('#fuPhotoStartSt').html(FU.photoStart ? '<span>มีรูปเดิมแล้ว (เลือกใหม่เพื่อเปลี่ยน)</span>' : '');
-    $('#fuPhotoEndSt').html(FU.photoEnd ? '<span>มีรูปเดิมแล้ว (เลือกใหม่เพื่อเปลี่ยน)</span>' : '');
-    $('#fuFormTitle').text('แก้ไขเที่ยว ' + fmtBE(t.date)); $('#btnFuSave').text('บันทึกการแก้ไข'); $('#btnFuCancelEdit').removeClass('hidden');
+    fuShot('start', t.photo_start ? t.photo_start.thumb : '', t.photo_start ? '<span>รูปเดิม · แตะเพื่อถ่ายใหม่</span>' : '');
+    fuShot('end', t.photo_end ? t.photo_end.thumb : '', t.photo_end ? '<span>รูปเดิม · แตะเพื่อถ่ายใหม่</span>' : '');
+    $('#fuFormTitle').text('แก้ไขเที่ยว ' + fmtBE(t.date)); $('#btnFuSave').text('บันทึกการแก้ไข'); $('#fuEditRow').removeClass('hidden');
+    $('.trip').removeClass('editing'); $('.trip .ed[onclick*="' + t.id + '"]').closest('.trip').addClass('editing');
     fuCalc(); document.getElementById('fuFormCard').scrollIntoView({ behavior:'smooth' });
   }
   function delFuel(id){
     Swal.fire({ title:'ลบเที่ยวนี้?', icon:'warning', showCancelButton:true, confirmButtonText:'ลบ', cancelButtonText:'ปิด', confirmButtonColor:'#ef4444' }).then(function(res){
       if(!res.isConfirmed) return;
-      api('liffFuelDeleteTrip', id).then(function(r){ toast(r.status === 'success' ? 'success' : 'error', r.message); loadFuel(); });
+      api('liffFuelDeleteTrip', id).then(function(r){ toast(r.status === 'success' ? 'success' : 'error', r.message); if(r.status === 'success') resetFuForm(); loadFuel(); });
     });
   }
   function submitFuel(){
@@ -1680,7 +1780,7 @@
     Swal.fire({ title:'ส่งเบิกเดือน ' + r.month_label + '?', html: r.trips.length + ' เที่ยว · ' + r.total_km + ' กม.<br><b>' + r.amount.toLocaleString() + ' บาท\x3c/b><br><small class="text-muted">ส่งแล้วแก้/เพิ่มเที่ยวของเดือนนี้ไม่ได้ จนกว่าผู้อนุมัติจะส่งกลับ\x3c/small>',
       icon:'question', showCancelButton:true, confirmButtonText:'ส่งเบิก', cancelButtonText:'ยกเลิก' }).then(function(res){
       if(!res.isConfirmed) return;
-      api('liffFuelSubmit', r.month).then(function(x){ if(x.status === 'success'){ alertList('success', 'ส่งเบิกแล้ว', x.message); if(LF.forEmp){ pxSelect(null); return; } } else alertList('error', 'ส่งไม่ได้', x.message); loadFuel(r.month); })
+      api('liffFuelSubmit', r.month).then(function(x){ if(x.status === 'success'){ if(LF.forEmp){ alertList('success', 'ยื่นแทน ' + LF.forEmp.name + ' แล้ว', x.message + '\nแจ้งพนักงานทาง LINE แล้ว'); pxSelect(null); return; } alertList('success', 'ส่งเบิกแล้ว', x.message); } else alertList('error', 'ส่งไม่ได้', x.message); loadFuel(r.month); })
         .catch(function(e){ alertList('warning', 'ไม่แน่ใจว่าส่งสำเร็จหรือไม่', 'ดูสถานะก่อนส่งซ้ำ\n(' + (e.message || e) + ')'); loadFuel(r.month); });
     });
   }
@@ -1698,6 +1798,7 @@
   $(document).on('change', '#fuPhotoEnd', function(){ fuPhoto('end'); });
   $(document).on('click', '#btnFuSave', saveFuel);
   $(document).on('click', '#btnFuCancelEdit', function(){ resetFuForm(); });
+  $(document).on('click', '#btnFuDelete', function(){ var id = $('#fuId').val(); if(id) delFuel(id); });
 
   /* ── สถิติ ── */
   (function initStatsYear(){
