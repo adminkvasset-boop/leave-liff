@@ -359,7 +359,7 @@
     .hol-nav .lbl{ font-size:19px; font-weight:700; color:var(--ink); }
     .hol-legend{ display:flex; flex-wrap:wrap; gap:8px 14px; font-size:14px; color:var(--ink-2); }
     .hol-legend span{ display:inline-flex; align-items:center; gap:6px; }
-    .hol-legend i{ width:14px; height:14px; border-radius:4px; display:inline-block; }
+    .hol-legend i{ width:16px; height:16px; border-radius:4px; display:inline-block; }
     .hol-dow{ font-size:14px; font-weight:600; color:var(--ink-2); padding:4px 0; }
     .hol-dow.sun{ color:#A12525; }
     .hol-cell{ aspect-ratio:auto; height:46px; border-radius:12px; font-size:16px; }
@@ -367,6 +367,21 @@
     .hol-cell.off{ background:#E6E8F3; color:var(--muted); box-shadow:none; font-weight:400; }
     .hol-cell.hol{ background:#FDE8E8; color:#A12525; font-weight:700; box-shadow:inset 0 0 0 1.5px #D64545; }
     .hol-cell.today{ background:var(--brand); color:#fff; font-weight:700; box-shadow:none; }
+    /* ปฏิทินวันลาทุกคน (ผู้อนุมัติ) */
+    .hol-seg{ margin-bottom:12px; }
+    .tm-cell{ height:52px; border:0; border-radius:12px; background:none; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:16px; color:var(--ink); line-height:1.1; }
+    .tm-cell .n{ font-size:13px; font-weight:700; color:#1F4E8F; }
+    .tm-cell.has{ background:#DCEBFF; box-shadow:inset 0 0 0 1.5px #2B6CC4; }
+    .tm-cell.wait{ background:#fff; box-shadow:inset 0 0 0 1.5px #2B6CC4; background-image:repeating-linear-gradient(135deg, transparent 0 6px, #EEF4FF 6px 12px); }
+    .tm-cell.today{ font-weight:700; color:var(--brand); text-decoration:underline; text-underline-offset:3px; }
+    .tm-cell.sel{ box-shadow:inset 0 0 0 3px var(--brand); }
+    .tm-cell.hol{ color:#A12525; }
+    .tm-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .tm-row:last-child{ border-bottom:0; }
+    .tm-row .px-av{ background:#E6E8F3; color:var(--brand); }
+    .tm-row .nm{ font-size:16px; font-weight:600; color:var(--ink); }
+    .tm-row .sb{ font-size:14px; color:var(--muted); }
+    .tm-wait{ font-size:13px; font-weight:600; background:#FFEBD9; color:#8A3D00; border-radius:20px; padding:3px 10px; flex-shrink:0; }
     .hol-sec{ background:#fff; border-radius:20px; padding:18px 16px; margin-bottom:14px; }
     .hol-sec h2{ font-size:17px; font-weight:700; margin:0 0 6px; }
     .hol-item{ display:flex; align-items:center; gap:14px; padding:6px 0; }
@@ -606,6 +621,10 @@
     <!-- วันหยุด -->
     <div class="lf-body tab-pane hidden" id="tab-holiday">
       <h1 class="page-title" style="margin-bottom:8px">วันหยุด</h1>
+      <div class="seg2 hol-seg hidden" id="holSeg" role="tablist" aria-label="เลือกปฏิทิน">
+        <button type="button" class="on" data-hm="me" role="tab" aria-selected="true">ของฉัน</button>
+        <button type="button" data-hm="team" role="tab" aria-selected="false">วันลาทุกคน</button>
+      </div>
       <div class="mb-3" style="font-size:14px;color:var(--muted)" id="holMeta"></div>
       <section class="hol-box">
         <div class="hol-nav">
@@ -613,7 +632,11 @@
           <div class="lbl" id="holMonthLabel" aria-live="polite"></div>
           <button type="button" id="holNext" aria-label="เดือนถัดไป"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
-        <div class="hol-legend">
+        <div class="hol-legend hidden" id="tmLegend">
+          <span><i style="background:#DCEBFF;border:1.5px solid #2B6CC4"></i>มีคนลา (ตัวเลข = จำนวนคน)</span>
+          <span><i style="border:1.5px solid #2B6CC4;background:repeating-linear-gradient(135deg,#fff 0 3px,#EEF4FF 3px 6px)"></i>มีแต่ใบรออนุมัติ</span>
+        </div>
+        <div class="hol-legend" id="holLegend">
           <span><i style="background:#FDE8E8;border:1.5px solid #D64545"></i>วันหยุดบริษัท</span>
           <span><i style="background:#E6E8F3"></i>หยุดประจำสัปดาห์</span>
           <span><i style="background:#DCEBFF;border:1.5px solid #2B6CC4"></i>วันที่ฉันลา</span>
@@ -621,6 +644,13 @@
         <div class="hol-grid" id="holGrid"></div>
       </section>
       <section class="hol-sec" id="holList"></section>
+      <section class="hol-sec hidden" id="tmBox">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+          <h2 class="mb-0" id="tmTitle">เลือกวันที่</h2>
+          <select class="form-select" id="tmDept" aria-label="กรองตามฝ่าย" style="width:auto;min-height:44px;font-size:15px;max-width:55%"></select>
+        </div>
+        <div id="tmList"></div>
+      </section>
 
       <div class="hidden" id="swapBox">
         <button type="button" class="link-card" id="swapToggle" aria-expanded="false" aria-controls="swapBody">
@@ -666,7 +696,8 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
   var LF = { me: null, types: [], balances: [], be: true, histStatus: '', changeOf: null, docs: { yellow: [], medical: [], travel: [] }, previewSeq: 0, previewOk: false, docDue: 5 };
-  var HOL = { year: new Date().getFullYear(), month: new Date().getMonth() + 1, days: [], leaves: [] };
+  var HOL = { year: new Date().getFullYear(), month: new Date().getMonth() + 1, days: [], leaves: [], mode: 'me' };
+  var TM = { cache: {}, sel: '', dept: '' };   // ปฏิทินวันลาทุกคน (ผู้อนุมัติ)
   var LF_HIST = [];
 
 
@@ -810,6 +841,9 @@
     $('#btnOpenProfile').on('click', openProfileSheet);
     $('.seg2 button').on('click', function(){ balPane($(this).data('bal')); });
     $('#btnSwap').on('click', submitSwap);
+    $('#holSeg button').on('click', function(){ holMode($(this).data('hm')); });
+    $('#tmDept').on('change', function(){ TM.dept = $(this).val(); renderTeam(); });
+    $(document).on('click', '.tm-cell', function(){ TM.sel = $(this).data('iso'); renderTeam(); });
     $('#swapToggle').on('click', function(){ var open = $(this).attr('aria-expanded') !== 'true'; $(this).attr('aria-expanded', open ? 'true' : 'false'); $('#swapBody').toggleClass('hidden', !open); });
     $(document).on('click', '.px-change', function(){ pxOpen($(this).closest('.px-card').data('ctx')); });   // TASK_03 ข้อ E
   });
@@ -920,6 +954,7 @@
     }
     setMe(r.employee);
     LF.canProxy = !!r.can_proxy; pxRender();
+    $('#holSeg').toggleClass('hidden', !LF.canProxy); if(!LF.canProxy && HOL.mode === 'team') holMode('me');
     if(r.error){
       $('#bootSkel').addClass('hidden'); splashHide();
       $('#lfSub').text(r.error); toast('error', r.error);
@@ -1468,17 +1503,19 @@
 
   /* ── วันหยุดของฉัน + สลับวันหยุด ── */
   function loadCalendar(){
+    TM.cache = {};   // เข้าแท็บใหม่ = โหลดวันลาทุกคนใหม่
     $('#holGrid').html(skelCards(1));
     api('liffGetCalendar', HOL.year).then(function(r){
       HOL.days = r.days || []; HOL.leaves = r.leaves || [];
       $('#holMeta').text(LF.me ? ('วันหยุดของกลุ่ม' + (r.group === 'sales' ? 'พนักงานขาย' : 'พนักงานสำนักงาน') + ' · หยุดประจำสัปดาห์: ' + LF.me.weekly_off_label) : '');
       renderCalendar();
     }).catch(function(){ $('#holGrid').html('<div class="empty-box">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
-    if(LF.me && LF.me.work_group === 'sales'){ $('#swapBox').removeClass('hidden'); loadSwaps(); }
+    if(LF.me && LF.me.work_group === 'sales'){ $('#swapBox').toggleClass('hidden', HOL.mode === 'team'); loadSwaps(); }
   }
 
   var TH_DOW_FULL = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
   function renderCalendar(){
+    if(HOL.mode === 'team') return renderTeam();
     $('#holMonthLabel').text(TH_M[HOL.month - 1] + ' ' + (HOL.year + (LF.be ? 543 : 0)));
     var byDate = {}; HOL.days.forEach(function(h){ byDate[h.date] = h; });
     var leaveDates = {};
@@ -1506,6 +1543,57 @@
         + '<div><div class="nm">' + esc(h.name) + '\x3c/div><div class="wd">' + TH_DOW_FULL[dw] + (h.date < t ? ' · ผ่านไปแล้ว' : '') + '\x3c/div>\x3c/div>\x3c/div>';
     });
     $('#holList').html(lh + (list.length ? '' : '<div style="font-size:15px;color:var(--muted);padding:6px 0">ไม่มีวันหยุดพิเศษในเดือนนี้\x3c/div>'));
+  }
+  /* ── ปฏิทินวันลาทุกคน (ผู้อนุมัติเท่านั้น · เซิร์ฟเวอร์ตรวจสิทธิ์อีกชั้น) ── */
+  function holMode(m){
+    HOL.mode = m === 'team' && LF.canProxy ? 'team' : 'me';
+    var team = HOL.mode === 'team';
+    $('#holSeg button').removeClass('on').attr('aria-selected', 'false'); $('#holSeg button[data-hm="' + HOL.mode + '"]').addClass('on').attr('aria-selected', 'true');
+    $('#holMeta, #holLegend, #holList').toggleClass('hidden', team);
+    $('#tmLegend, #tmBox').toggleClass('hidden', !team);
+    $('#swapBox').toggleClass('hidden', team || !(LF.me && LF.me.work_group === 'sales'));
+    renderCalendar();
+  }
+  function renderTeam(){
+    var ym = HOL.year + '-' + ('0'+HOL.month).slice(-2);
+    $('#holMonthLabel').text(TH_M[HOL.month - 1] + ' ' + (HOL.year + (LF.be ? 543 : 0)));
+    var data = TM.cache[ym];
+    if(!data){
+      $('#holGrid').html(skelRows(1)); $('#tmList').html(skelRows(2));
+      api('liffTeamCalendar', HOL.year, HOL.month).then(function(r){
+        TM.cache[ym] = r.days || {};
+        var t = todayIso(); if(!TM.sel || TM.sel.substring(0,7) !== ym) TM.sel = t.substring(0,7) === ym ? t : ym + '-01';
+        if(HOL.mode === 'team' && ym === HOL.year + '-' + ('0'+HOL.month).slice(-2)) renderTeam();
+      }).catch(function(e){ $('#holGrid').html(''); $('#tmList').html('<div class="empty-box" style="color:#A12525">' + esc(e.message || e) + '\x3c/div>'); });
+      return;
+    }
+    if(!TM.sel || TM.sel.substring(0,7) !== ym){ var t0 = todayIso(); TM.sel = t0.substring(0,7) === ym ? t0 : ym + '-01'; }
+    // ตัวกรองฝ่าย (จากรายชื่อในเดือนนี้)
+    var depts = {}; Object.keys(data).forEach(function(k){ data[k].forEach(function(x){ if(x.dept) depts[x.dept] = 1; }); });
+    if(TM.dept && !depts[TM.dept]) depts[TM.dept] = 1;
+    $('#tmDept').html('<option value="">ทุกฝ่าย\x3c/option>' + Object.keys(depts).sort().map(function(d){ return '<option value="' + esc(d) + '">' + esc(d) + '\x3c/option>'; }).join('')).val(TM.dept);
+    var pick = function(iso){ return (data[iso] || []).filter(function(x){ return !TM.dept || x.dept === TM.dept; }); };
+    var byDate = {}; HOL.days.forEach(function(h){ byDate[h.date] = h; });
+    var firstDow = new Date(HOL.year, HOL.month - 1, 1).getDay(), lastDate = new Date(HOL.year, HOL.month, 0).getDate(), t = todayIso();
+    var html = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(d, i){ return '<div class="hol-dow' + (i ? '' : ' sun') + '">' + d + '\x3c/div>'; }).join('');
+    for(var i = 0; i < firstDow; i++) html += '<div class="hol-cell empty">\x3c/div>';
+    for(var day = 1; day <= lastDate; day++){
+      var iso = ym + '-' + ('0'+day).slice(-2), list = pick(iso), h = byDate[iso];
+      var cls = 'tm-cell' + (list.length ? (list.some(function(x){ return !x.pending; }) ? ' has' : ' wait') : '') + (iso === t ? ' today' : '') + (iso === TM.sel ? ' sel' : '') + (h && h.type !== 'weekly' ? ' hol' : '');
+      html += '<button type="button" class="' + cls + '" data-iso="' + iso + '" aria-label="' + day + ' ' + TH_M[HOL.month - 1] + (list.length ? ' ลา ' + list.length + ' คน' : ' ไม่มีคนลา') + '" aria-pressed="' + (iso === TM.sel) + '">'
+        + day + (list.length ? '<span class="n">' + list.length + '\x3c/span>' : '') + '\x3c/button>';
+    }
+    $('#holGrid').html(html);
+    var sel = pick(TM.sel), sh = byDate[TM.sel];
+    $('#tmTitle').text(fmtBE(TM.sel).replace(/ \d{4}$/, '') + (sel.length ? ' · ลา ' + sel.length + ' คน' : ''));
+    var lh = sh && sh.type !== 'weekly' ? '<div class="rule-box rule-err" style="margin:8px 0">' + esc(sh.name) + '\x3c/div>' : '';
+    if(!sel.length) lh += '<div style="font-size:15px;color:var(--muted);padding:10px 0">ไม่มีใครลาในวันนี้' + (TM.dept ? ' (' + esc(TM.dept) + ')' : '') + '\x3c/div>';
+    sel.forEach(function(x){
+      lh += '<div class="tm-row"><span class="px-av">' + esc(initialOf(x.name)) + '\x3c/span><div style="flex:1;min-width:0"><div class="nm">' + esc(x.name) + '\x3c/div>'
+        + '<div class="sb">' + esc([x.dept, x.type + (x.part ? ' (' + x.part + ')' : '')].filter(Boolean).join(' · ')) + '\x3c/div>\x3c/div>'
+        + (x.pending ? '<span class="tm-wait">รออนุมัติ\x3c/span>' : '') + '\x3c/div>';
+    });
+    $('#tmList').html(lh);
   }
   function changeHolMonth(delta){
     HOL.month += delta;
