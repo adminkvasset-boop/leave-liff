@@ -454,6 +454,25 @@
         <div class="px-who"><span class="px-av"></span><div class="px-txt"><div class="px-name">ตัวเอง</div><div class="px-dept"></div></div><button class="px-change" type="button">เปลี่ยน</button></div>
         <div class="px-note"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>กำลังบันทึกแทนพนักงาน · รายการนี้จะขึ้นว่า <b>"บันทึกแทนโดย <span class="px-me"></span>"</b> และแจ้งพนักงานทาง LINE</span></div>
       </section>
+      <div class="hidden" id="swapBox" style="margin-bottom:14px">
+        <button type="button" class="link-card" id="swapToggle" aria-expanded="false" aria-controls="swapBody">
+          <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>
+          <span style="flex:1"><span class="t" id="swapTitle">ขอสลับวันหยุดประจำสัปดาห์</span><span class="s" id="swapSub">สำหรับฝ่ายขาย · ต้องได้รับอนุมัติก่อน</span></span>
+          <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <div class="swap-body hidden" id="swapBody">
+          <div class="row g-2">
+            <div class="col-6" id="swFromCol"><label class="form-label" for="swFrom" id="swFromLbl">วันหยุดเดิม</label><input type="date" class="form-control" id="swFrom"></div>
+            <div class="col-6" id="swToCol"><label class="form-label" for="swTo" id="swToLbl">หยุดแทนวันที่</label><input type="date" class="form-control" id="swTo"></div>
+          </div>
+          <div id="swSatHint" class="hidden" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+          <label class="form-label mt-3" for="swReason">เหตุผล</label>
+          <input class="form-control mb-3" id="swReason">
+          <button type="button" class="btn btn-accent btn-main w-100" id="btnSwap">ส่งคำขอสลับวันหยุด</button>
+          <div style="font-size:14px;color:var(--muted);text-align:center">ส่งแล้วแจ้งกลุ่ม HR อัตโนมัติ</div>
+          <div id="swapList" class="mt-3"></div>
+        </div>
+      </div>
       <div class="hidden chg-banner" id="nlChangeBanner">
         <div style="flex:1;min-width:0">ขอเปลี่ยนวันของ <b id="nlChangeNo"></b><div class="sub">เดิม: <span id="nlChangeOld"></span></div></div>
         <button type="button" class="btn-out" id="btnCancelChange">ยกเลิก</button>
@@ -652,25 +671,6 @@
         <div id="tmList"></div>
       </section>
 
-      <div class="hidden" id="swapBox">
-        <button type="button" class="link-card" id="swapToggle" aria-expanded="false" aria-controls="swapBody">
-          <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>
-          <span style="flex:1"><span class="t" id="swapTitle">ขอสลับวันหยุดประจำสัปดาห์</span><span class="s" id="swapSub">สำหรับฝ่ายขาย · ต้องได้รับอนุมัติก่อน</span></span>
-          <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-        <div class="swap-body hidden" id="swapBody">
-          <div class="row g-2">
-            <div class="col-6" id="swFromCol"><label class="form-label" for="swFrom" id="swFromLbl">วันหยุดเดิม</label><input type="date" class="form-control" id="swFrom"></div>
-            <div class="col-6" id="swToCol"><label class="form-label" for="swTo" id="swToLbl">หยุดแทนวันที่</label><input type="date" class="form-control" id="swTo"></div>
-          </div>
-          <div id="swSatHint" class="hidden" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
-          <label class="form-label mt-3" for="swReason">เหตุผล</label>
-          <input class="form-control mb-3" id="swReason">
-          <button type="button" class="btn btn-accent btn-main w-100" id="btnSwap">ส่งคำขอสลับวันหยุด</button>
-          <div style="font-size:14px;color:var(--muted);text-align:center">ส่งแล้วแจ้งกลุ่ม HR อัตโนมัติ</div>
-          <div id="swapList" class="mt-3"></div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -984,6 +984,7 @@
   function setMe(e){
     LF.me = e;
     $('#tabFuel').toggleClass('hidden', !e.fuel_eligible && !LF.canProxy);
+    syncSwapBox();
     $('#lfSub').text(e.name);
     // ตัวอักษรแรกของชื่อ (ตัดคำนำหน้า) ในปุ่มโปรไฟล์
     var nm = String(e.name || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ว่าที่ร้อยตรี|ดร\.)\s*/, '');
@@ -1511,7 +1512,6 @@
       $('#holMeta').text(LF.me ? ('วันหยุดของกลุ่ม' + (r.group === 'sales' ? 'พนักงานขาย' : 'พนักงานสำนักงาน') + ' · หยุดประจำสัปดาห์: ' + LF.me.weekly_off_label) : '');
       renderCalendar();
     }).catch(function(){ $('#holGrid').html('<div class="empty-box">โหลดข้อมูลไม่สำเร็จ\x3c/div>'); });
-    if(canSwap()){ setupSwapMode(); $('#swapBox').toggleClass('hidden', HOL.mode === 'team'); loadSwaps(); }
   }
 
   var TH_DOW_FULL = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
@@ -1552,7 +1552,6 @@
     $('#holSeg button').removeClass('on').attr('aria-selected', 'false'); $('#holSeg button[data-hm="' + HOL.mode + '"]').addClass('on').attr('aria-selected', 'true');
     $('#holMeta, #holLegend, #holList').toggleClass('hidden', team);
     $('#tmLegend, #tmBox').toggleClass('hidden', !team);
-    $('#swapBox').toggleClass('hidden', team || !canSwap());
     renderCalendar();
   }
   function renderTeam(){
@@ -1608,6 +1607,13 @@
   function canSwap(){ return !!(LF.me && (LF.me.work_group === 'sales' || LF.me.sat_plan)); }
   function satMode(){ return !!(LF.me && LF.me.work_group !== 'sales' && LF.me.sat_plan); }
   function swapSubText(){ return satMode() ? ('เสาร์ที่คุณเข้างาน: ที่ ' + ((LF.me.sat_weeks || []).join(', ') || '-') + ' · ต้องได้รับอนุมัติก่อน') : 'สำหรับฝ่ายขาย · ต้องได้รับอนุมัติก่อน'; }
+  /* การ์ดโยกเสาร์ / สลับวันหยุด อยู่บนสุดของหน้า "ยื่นลา" (7 ธ.ค. 69) · แสดงเฉพาะตอนยื่นของตัวเอง */
+  var SWAP_LOADED = false;
+  function syncSwapBox(){
+    var show = canSwap() && !LF.forEmp;
+    $('#swapBox').toggleClass('hidden', !show);
+    if(show){ setupSwapMode(); if(!SWAP_LOADED){ SWAP_LOADED = true; loadSwaps(); } }
+  }
   function setupSwapMode(){
     var sat = satMode();
     $('#swapTitle').text(sat ? 'ขอโยกเสาร์เข้างาน' : 'ขอสลับวันหยุดประจำสัปดาห์');
@@ -1702,6 +1708,7 @@
     $('.px-card .px-dept').text(on ? (who.dept || '') : who.name + (who.dept ? ' · ' + who.dept : ''));
     $('.px-card .px-av').text(initialOf(who.name));
     $('.px-me').text((LF.me && LF.me.name) || '');
+    syncSwapBox();
     $('#tabFuel').toggleClass('hidden', !(LF.me && LF.me.fuel_eligible) && !LF.canProxy);
   }
   function pxOpen(ctx){
